@@ -22,6 +22,10 @@ class CraftAPITests(APITestCase):
         response = self.client.post('/api/crafts/', self.payload, format='json')
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data['name'], 'Test craft')
+        # The owner is set by the server from the logged-in user and shown on the detail page.
+        self.assertEqual(response.data['owner'], 'tester')
+        response = self.client.post('/api/crafts/', {**self.payload, 'owner': 'someone-else'}, format='json')
+        self.assertEqual(response.data['owner'], 'tester')
 
     def test_invalid_coordinates(self):
         user = get_user_model().objects.create_user(username='tester')
