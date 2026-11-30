@@ -26,3 +26,55 @@ The primary users are travelers interested in authentic local experiences, handm
 - Provide information about the cultural background and origin of local crafts.
 - Allow users to rate and review crafts they have discovered.
 - Make traditional and culturally significant products easier to discover while traveling.
+## Installation
+
+### System requirements
+- Docker 24+ with Docker Compose v2 (recommended), **or**
+- Python 3.12+ and Node.js 20+ for local development without Docker
+- ~2 GB free disk space
+
+### Run with Docker (PostgreSQL included)
+```bash
+git clone https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment.git
+cd SWE573-SoftwareDevelopmentAssignment
+docker compose up --build
+```
+Open http://localhost:8000 (API docs: http://localhost:8000/api/docs/). On start-up the container applies migrations and creates demo data with the test user `demo` / `CraftDemo2026!`.
+
+### Build and run the image alone
+```bash
+docker build -t local-craft-guide .
+docker run -p 8000:8000 -e DJANGO_SECRET_KEY=change-me -e DATABASE_URL=postgres://USER:PASSWORD@HOST:5432/DB local-craft-guide
+```
+
+### Environment variables
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `DJANGO_SECRET_KEY` | yes (production) | insecure dev key | Django secret key |
+| `DJANGO_DEBUG` | no | `True` (`False` in the Docker image) | Debug mode |
+| `DJANGO_ALLOWED_HOSTS` | no | `localhost,127.0.0.1` | Comma-separated host names |
+| `DATABASE_URL` | no | local SQLite file | PostgreSQL connection URL |
+| `DEMO_USERNAME`, `DEMO_PASSWORD` | no | `demo`, `CraftDemo2026!` | Test user created by `seed_demo` |
+| `RENDER_EXTERNAL_HOSTNAME` | set by Render | – | Added to allowed hosts automatically |
+
+### Deploy to Render
+The repository contains a `render.yaml` blueprint (web service + PostgreSQL). In Render: **New → Blueprint →** select this repository, branch `main` → **Apply**.
+
+### Local development without Docker
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate && python manage.py seed_demo
+python manage.py runserver
+```
+In a second terminal:
+```bash
+cd frontend && npm ci && npm run dev
+```
+Open http://localhost:5173 (Vite proxies `/api` and `/media` to Django).
+
+### Tests
+```bash
+python manage.py test crafts -v 2
+cd frontend && npm run build && npm run lint
+```

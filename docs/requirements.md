@@ -36,3 +36,17 @@ These are my initial requirements for the Local Craft Discovery Guide. I may upd
 - Should ratings and comments be part of the first release or added later?
 
 These requirements are a starting point, not the final list.
+
+## Changelog
+
+### v0.2 — Milestone 2 (MVP), 30.11.2026
+
+| Change | Reason |
+| --- | --- |
+| FR-02: search covers name, category, location, materials **and tags**; added a "my crafts" filter | Tags were added in the MVP (FR-09), so they became searchable; users asked to find their own entries quickly |
+| FR-05: clarified to **one** photo per craft (max 5 MB) | Single photo was enough for the MVP; multiple photos moved to the final milestone |
+| FR-08: answered the open question — **new categories need admin approval** before they can be selected | Prevents duplicates and spam in the category list |
+| FR-10: location is chosen by clicking the map and **rounded to 2 decimals (~1 km)** | Supports NFR-06 (privacy) and is easier than typing coordinates |
+| NFR-02: passwords are hashed by Django (PBKDF2); tokens are revoked on logout | Implemented security decision |
+| Ratings and comments remain **deferred** to after the MVP | Answers the open question; core contribution workflow had priority |
+| Database: SQLite locally, **PostgreSQL in deployment** | Matches the project scope's success criterion while keeping local setup simple |
