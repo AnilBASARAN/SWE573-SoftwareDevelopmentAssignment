@@ -9,6 +9,7 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import './App.css'
 import CraftDetail from './CraftDetail'
+import { hideBrokenImage } from './hideBrokenImage'
 import type { Craft, CraftPart } from './types'
 
 // Bundled builds cannot resolve Leaflet's default marker image paths, so set them explicitly.
@@ -343,14 +344,14 @@ function App() {
               >
                 <Tooltip direction="top" offset={[0, -36]} opacity={1}>
                   <div className="craft-tooltip">
-                    {craft.image && <img src={craft.image} alt="" />}
+                    {craft.image && <img src={craft.image} alt="" onError={hideBrokenImage} />}
                     <strong>{craft.name}</strong>
                   </div>
                 </Tooltip>
                 <Popup maxWidth={240} autoPanPadding={[24, 24]}>
                   <div className="craft-popup">
                     <h3>{craft.name}</h3>
-                    {craft.image && <img src={craft.image} alt={craft.name} className="craft-popup-image" />}
+                    {craft.image && <img src={craft.image} alt={craft.name} className="craft-popup-image" onError={hideBrokenImage} />}
                     <p>📍 {craft.location}</p>
                     <p><small>{craft.category}</small></p>
                     <button type="button" onClick={() => openDetail(craft.id)}>View details</button>

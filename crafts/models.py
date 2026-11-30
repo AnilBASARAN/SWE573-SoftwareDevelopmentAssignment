@@ -56,3 +56,14 @@ class CraftPart(models.Model):
 
     def __str__(self):
         return f'{self.craft.name}: {self.name}'
+
+
+class StoredFile(models.Model):
+    """An uploaded file kept in the database, so photos survive redeploys on hosts without a persistent disk."""
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()
+    size = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name

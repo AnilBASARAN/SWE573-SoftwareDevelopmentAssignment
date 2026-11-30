@@ -1,4 +1,5 @@
 import { MapContainer, Marker, TileLayer } from 'react-leaflet'
+import { hideBrokenImage } from './hideBrokenImage'
 import type { Craft } from './types'
 
 type Props = {
@@ -28,7 +29,7 @@ function CraftDetail({ craft, loading, canEdit, onBack, onEdit, onDelete }: Prop
       <button type="button" onClick={onBack}>← Back to map</button>
       <article className="detail-layout">
         <div className="detail-main">
-          {craft.image && <img className="detail-photo" src={craft.image} alt={craft.name} />}
+          {craft.image && <img className="detail-photo" src={craft.image} alt={craft.name} onError={hideBrokenImage} />}
           <h2>{craft.name}</h2>
           <p className="detail-meta">
             <span className="detail-chip">{craft.category}</span>
