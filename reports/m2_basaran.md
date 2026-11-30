@@ -11,8 +11,8 @@
 | Item | Link |
 | --- | --- |
 | Repository | https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment |
-| Deployment | DEPLOYMENT_URL |
-| API documentation (Swagger UI) | DEPLOYMENT_URL/api/docs/ (ReDoc: `/api/redoc/`, OpenAPI schema: `/api/schema/`) |
+| Deployment | https://local-craft-guide.onrender.com |
+| API documentation (Swagger UI) | https://local-craft-guide.onrender.com/api/docs/ (ReDoc: `/api/redoc/`, OpenAPI schema: `/api/schema/`) |
 | Pre-release | https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/releases/tag/milestone-2 |
 | Demo video | DEMO_VIDEO_URL |
 | Test credentials | username `demo`, password `CraftDemo2026!` (you can also register a new account) |
@@ -68,7 +68,7 @@ Main design changes: no PostGIS (plain float coordinates are enough while filter
 
 ## 6. API Documentation
 
-Swagger UI: DEPLOYMENT_URL/api/docs/ — generated from the code with drf-spectacular and covers all endpoints of this release.
+Swagger UI: https://local-craft-guide.onrender.com/api/docs/ — generated from the code with drf-spectacular and covers all endpoints of this release.
 
 | Method | Endpoint | Auth | Purpose |
 | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ Quick start: `docker compose up --build`, then open http://localhost:8000.
 
 ## 9. Deployment
 
-- URL: DEPLOYMENT_URL (Render, free tier) — Docker image built from the repository's [Dockerfile](https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/blob/main/Dockerfile) using the [render.yaml](https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/blob/main/render.yaml) blueprint, with managed PostgreSQL.
+- URL: https://local-craft-guide.onrender.com (Render, free tier) — Docker image built from the repository's [Dockerfile](https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/blob/main/Dockerfile) using the [render.yaml](https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/blob/main/render.yaml) blueprint, with managed PostgreSQL.
 - On start-up: migrations, then the idempotent `seed_demo` command (approved categories, demo user, 3 sample crafts).
 - Known issues: uploaded photos are not persistent across redeploys on the free tier; cold start after inactivity.
 
