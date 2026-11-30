@@ -1,8 +1,17 @@
 
 from django.contrib import admin
-from .models import Craft, Category, Tag
+from .models import Craft, CraftPart, Category, Tag
 
-admin.site.register(Craft)
+
+class CraftPartInline(admin.TabularInline):
+    model = CraftPart
+    extra = 0
+
+
+@admin.register(Craft)
+class CraftAdmin(admin.ModelAdmin):
+    list_display = ('name', 'category', 'owner')
+    inlines = [CraftPartInline]
 
 
 @admin.register(Category)

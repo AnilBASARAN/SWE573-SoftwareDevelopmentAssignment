@@ -14,7 +14,7 @@ from .serializers import CraftSerializer
 
 
 class CraftListView(ListCreateAPIView):
-    queryset = Craft.objects.select_related('category').prefetch_related('tags')
+    queryset = Craft.objects.select_related('category', 'owner').prefetch_related('tags', 'parts')
     serializer_class = CraftSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
@@ -30,7 +30,7 @@ class IsOwnerOrReadOnly(BasePermission):
 
 
 class CraftDetailView(RetrieveUpdateDestroyAPIView):
-    queryset = Craft.objects.all()
+    queryset = Craft.objects.select_related('category', 'owner').prefetch_related('tags', 'parts')
     serializer_class = CraftSerializer
     permission_classes = [IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
 

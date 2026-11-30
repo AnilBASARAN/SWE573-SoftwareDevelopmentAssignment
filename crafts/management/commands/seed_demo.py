@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.files import File
 from django.core.management.base import BaseCommand
 
-from crafts.models import Category, Craft, Tag
+from crafts.models import Category, Craft, CraftPart, Tag
 
 # Photos are from Wikimedia Commons; authors and licences are listed in crafts/seed_images/ATTRIBUTION.md.
 IMAGE_DIR = Path(__file__).resolve().parents[2] / 'seed_images'
@@ -21,7 +21,8 @@ CRAFTS = [
          production_process='The clay is cleaned and kneaded, thrown on a foot-powered kick wheel, '
                             'dried in the shade and fired in a kiln at about 900 °C.',
          weight=1200, volume='1.500', latitude=38.72, longitude=34.85,
-         tags=['pottery', 'cappadocia', 'kick wheel'], image='avanos-pottery.jpg'),
+         tags=['pottery', 'cappadocia', 'kick wheel'], image='avanos-pottery.jpg',
+         parts=[('Body', 'Red Kızılırmak clay'), ('Decoration', 'Slip and mineral glaze')]),
     dict(name='Kütahya Hand-Painted Tile', category='Ceramics', location='Kütahya, Turkey',
          materials='Kaolin, quartz, glaze, metal-oxide pigments',
          description='Decorative tiles and plates with floral motifs, outlined in black and painted '
@@ -45,7 +46,8 @@ CRAFTS = [
          production_process='Knotted by hand on a vertical loom with the symmetrical Turkish (Gördes) knot; '
                             'a small carpet can take a weaver many months.',
          weight=3000, latitude=40.79, longitude=29.62,
-         tags=['carpet', 'silk', 'hand-knotted'], image='hereke-carpet.jpg'),
+         tags=['carpet', 'silk', 'hand-knotted'], image='hereke-carpet.jpg',
+         parts=[('Pile', 'Silk'), ('Warp and weft', 'Silk'), ('Fringe', 'Silk warp ends')]),
     dict(name='Anatolian Flatweave Kilim', category='Textiles', location='Eastern Anatolia, Turkey',
          materials='Sheep wool, natural plant dyes',
          description='Reversible flat-woven prayer rug with geometric motifs that carry regional meanings, '
@@ -53,7 +55,8 @@ CRAFTS = [
          production_process='Wool is spun and dyed with plants such as madder and indigo, then woven '
                             'in slit-tapestry technique on a vertical loom.',
          weight=2500, latitude=39.90, longitude=41.27,
-         tags=['kilim', 'wool', 'natural dye'], image='kilim.jpg'),
+         tags=['kilim', 'wool', 'natural dye'], image='kilim.jpg',
+         parts=[('Warp', 'Undyed sheep wool'), ('Weft', 'Wool dyed with madder, indigo and weld')]),
     dict(name='Bursa Silk Scarf', category='Textiles', location='Koza Han, Bursa, Turkey',
          materials='Silk from local cocoons',
          description='Light silk scarves from Bursa, a silk-trade centre on the Silk Road; '
@@ -67,7 +70,8 @@ CRAFTS = [
          production_process='The soft stone is cut, turned on a lathe, drilled and polished; '
                             'it hardens and darkens after it is exposed to air.',
          weight=45, latitude=40.55, longitude=41.99,
-         tags=['tespih', 'oltu stone', 'jewellery'], image='oltu-stone.jpg'),
+         tags=['tespih', 'oltu stone', 'jewellery'], image='oltu-stone.jpg',
+         parts=[('Beads', 'Oltu stone'), ('Spacers and tassel cap', 'Silver'), ('Tassel', 'Silk thread')]),
     dict(name='Gaziantep Engraved Copper Tray', category='Metalwork', location='Bakırcılar Çarşısı, Gaziantep, Turkey',
          materials='Copper',
          description='Trays and coffee sets with dense hand-engraved floral and geometric patterns.',
@@ -96,14 +100,16 @@ CRAFTS = [
          production_process='Mother-of-pearl is cut into small pieces, fitted into carved channels in walnut, '
                             'glued, levelled and polished.',
          weight=700, latitude=41.01, longitude=28.95,
-         tags=['inlay', 'sedef', 'ottoman'], image='mother-of-pearl.jpg'),
+         tags=['inlay', 'sedef', 'ottoman'], image='mother-of-pearl.jpg',
+         parts=[('Body and lid', 'Walnut wood'), ('Inlay', 'Mother-of-pearl, tortoiseshell substitute'), ('Hinges', 'Brass')]),
     dict(name='Murano Blown Glass Pitcher', category='Glass', location='Murano, Venice, Italy',
          materials='Soda-lime glass, metal oxides',
          description='Mouth-blown glass pitcher decorated with coloured glass drops, from the island of Murano, where glassmakers were moved in 1291.',
          production_process='Glass is gathered from the furnace, blown and shaped with hand tools '
                             'while it is reheated many times.',
          weight=1200, volume='1.500', latitude=45.46, longitude=12.35,
-         tags=['glass', 'blown', 'venice'], image='murano-glass.jpg'),
+         tags=['glass', 'blown', 'venice'], image='murano-glass.jpg',
+         parts=[('Body and handle', 'Blue soda-lime glass'), ('Decoration', 'Drops of coloured glass')]),
 ]
 
 OBSOLETE_DEMO_CRAFTS = ['Handmade Cowboy Hat', 'Iznik Tile Panel', 'Murano Glass Vase']
@@ -129,11 +135,14 @@ class Command(BaseCommand):
         Craft.objects.filter(owner=user, name__in=OBSOLETE_DEMO_CRAFTS).delete()
         for data in CRAFTS:
             data = dict(data)
-            tags, image = data.pop('tags'), data.pop('image')
+            tags, image, parts = data.pop('tags'), data.pop('image'), data.pop('parts', [])
             category = Category.objects.get(name=data.pop('category'))
             craft, _ = Craft.objects.update_or_create(
                 name=data['name'], owner=user, defaults={**data, 'category': category})
             craft.tags.set([Tag.objects.get_or_create(name=t)[0] for t in tags])
+            craft.parts.all().delete()
+            CraftPart.objects.bulk_create(
+                CraftPart(craft=craft, name=n, materials=m, position=i) for i, (n, m) in enumerate(parts))
             # Re-attach the photo when it is missing, e.g. after a redeploy wiped the container's disk.
             path = IMAGE_DIR / image
             if path.exists() and not (craft.image and craft.image.storage.exists(craft.image.name)):

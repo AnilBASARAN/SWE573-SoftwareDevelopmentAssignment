@@ -42,3 +42,17 @@ class Craft(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class CraftPart(models.Model):
+    """A component of a craft made of its own materials, e.g. a walnut body with mother-of-pearl inlay."""
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name='parts')
+    name = models.CharField(max_length=100)
+    materials = models.CharField(max_length=200, blank=True, default='')
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ['position', 'id']
+
+    def __str__(self):
+        return f'{self.craft.name}: {self.name}'
