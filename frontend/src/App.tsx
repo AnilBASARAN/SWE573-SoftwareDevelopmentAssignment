@@ -216,45 +216,82 @@ function App() {
         </div>
       </header>
       {panel && <section className="form-panel">
-        <form key={panel + (editing && panel === 'craft' ? editing.id : '')} onSubmit={submit}>
+        <form className={panel === 'craft' ? 'craft-form' : ''} key={panel + (editing && panel === 'craft' ? editing.id : '')} onSubmit={submit}>
           <h2>{panel === 'craft' ? (editing ? 'Edit craft' : 'Add a craft') : panel === 'login' ? 'Log in' : 'Register'}</h2>
           {panel === 'craft' ? <>
-            <label>Name<input name="name" defaultValue={editing?.name} required maxLength={200} /></label>
-            <label>Description<textarea name="description" defaultValue={editing?.description} required /></label>
-            <label>Category<select name="category" defaultValue={editing?.category ?? ''} required>
-              <option value="">Select a category</option>
-              {categories.map(item => <option key={item} value={item}>{item}</option>)}
-            </select></label>
-            <label>Suggest a new category<input value={suggestion} maxLength={100} onChange={event => setSuggestion(event.target.value)} /></label>
-            <button type="button" disabled={!suggestion.trim()} onClick={() => void suggestCategory()}>Submit suggestion</button>
-            <label>Tags (comma separated)<input name="tag_names" maxLength={510} defaultValue={editing?.tags.join(', ')} placeholder="handmade, traditional" /></label>
-            <label>Location (public region)<input name="location" defaultValue={editing?.location} required maxLength={200} /></label>
-            <label>Materials<input name="materials" defaultValue={editing?.materials} required maxLength={200} /></label>
-            <label>Production process<textarea name="production_process" defaultValue={editing?.production_process} /></label>
-            <label>Volume (liters)<input name="volume" type="number" min="0" max="9999999.999" step="0.001" defaultValue={editing?.volume ?? ''} /></label>
-            <label>Weight (grams)<input name="weight" defaultValue={editing?.weight ?? ""} type="number" min="0" /></label>
-            <p>Select an approximate public location on the map. Do not mark a private address.</p>
-            <MapContainer center={editing && editing.latitude !== null && editing.longitude !== null ? [editing.latitude, editing.longitude] : [20, 0]} zoom={editing ? 5 : 1} minZoom={1}
-              maxBounds={[[-85, -180], [85, 180]]}
-              style={{ height: 220, width: '100%', marginBottom: 12 }}>
-              <TileLayer noWrap attribution="&copy; OpenStreetMap contributors"
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              <LocationPicker onSelect={(lat, lng) => { setLatitude(lat); setLongitude(lng) }} />
-              {latitude !== '' && longitude !== '' &&
-                Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) &&
-                Math.abs(Number(latitude)) <= 85 && Math.abs(Number(longitude)) <= 180 &&
-                <Marker position={[Number(latitude), Number(longitude)]} />}
-            </MapContainer>
-            <label>Latitude (approximate)<input name="latitude" type="number" step="any" min="-85" max="85" required value={latitude} onChange={event => setLatitude(event.target.value)} /></label>
-            <label>Longitude (approximate)<input name="longitude" type="number" step="any" min="-180" max="180" required value={longitude} onChange={event => setLongitude(event.target.value)} /></label>
-            <label>Photo<input name="image" type="file" accept="image/*" /></label>
+            <p className="form-intro">Fields marked * are required. You can edit the craft after publishing.</p>
+
+            <fieldset className="form-section">
+              <legend><span>1</span> What is it?</legend>
+              <label>Name *<input name="name" defaultValue={editing?.name} required maxLength={200} placeholder="e.g. Avanos red clay pottery" /></label>
+              <label>Description *
+                <small>What the craft is, what it is used for and why it is special.</small>
+                <textarea name="description" rows={4} defaultValue={editing?.description} required /></label>
+              <label>Category *<select name="category" defaultValue={editing?.category ?? ''} required>
+                <option value="">Select a category</option>
+                {categories.map(item => <option key={item} value={item}>{item}</option>)}
+              </select></label>
+              <div className="suggest-row">
+                <label>Missing category? Suggest one
+                  <small>A moderator reviews new categories before they appear in the list.</small>
+                  <input value={suggestion} maxLength={100} onChange={event => setSuggestion(event.target.value)} placeholder="e.g. Clothing" /></label>
+                <button type="button" disabled={!suggestion.trim()} onClick={() => void suggestCategory()}>Suggest</button>
+              </div>
+              <label>Tags
+                <small>Comma separated keywords that help people find it.</small>
+                <input name="tag_names" maxLength={510} defaultValue={editing?.tags.join(', ')} placeholder="handmade, traditional" /></label>
+            </fieldset>
+
+            <fieldset className="form-section">
+              <legend><span>2</span> Where does it come from?</legend>
+              <label>Region or town *
+                <small>The public place where the craft is made. Do not enter a private address.</small>
+                <input name="location" defaultValue={editing?.location} required maxLength={200} placeholder="e.g. Avanos, Nevşehir, Turkey" /></label>
+              <p className="field-help">Click the map to place an approximate pin (rounded to about 1 km).</p>
+              <MapContainer center={editing && editing.latitude !== null && editing.longitude !== null ? [editing.latitude, editing.longitude] : [38, 25]} zoom={editing ? 6 : 3} minZoom={1}
+                maxBounds={[[-85, -180], [85, 180]]}
+                style={{ height: 240, width: '100%', borderRadius: 8 }}>
+                <TileLayer noWrap attribution="&copy; OpenStreetMap contributors"
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <LocationPicker onSelect={(lat, lng) => { setLatitude(lat); setLongitude(lng) }} />
+                {latitude !== '' && longitude !== '' &&
+                  Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) &&
+                  Math.abs(Number(latitude)) <= 85 && Math.abs(Number(longitude)) <= 180 &&
+                  <Marker position={[Number(latitude), Number(longitude)]} />}
+              </MapContainer>
+              <div className="field-row">
+                <label>Latitude *<input name="latitude" type="number" step="any" min="-85" max="85" required value={latitude} onChange={event => setLatitude(event.target.value)} /></label>
+                <label>Longitude *<input name="longitude" type="number" step="any" min="-180" max="180" required value={longitude} onChange={event => setLongitude(event.target.value)} /></label>
+              </div>
+            </fieldset>
+
+            <fieldset className="form-section">
+              <legend><span>3</span> How is it made?</legend>
+              <label>Materials *<input name="materials" defaultValue={editing?.materials} required maxLength={200} placeholder="e.g. Red clay, natural pigments" /></label>
+              <label>Production process
+                <small>The main steps, tools and techniques.</small>
+                <textarea name="production_process" rows={4} defaultValue={editing?.production_process} /></label>
+              <div className="field-row">
+                <label>Weight (grams)<input name="weight" defaultValue={editing?.weight ?? ""} type="number" min="0" /></label>
+                <label>Volume (liters)<input name="volume" type="number" min="0" max="9999999.999" step="0.001" defaultValue={editing?.volume ?? ''} /></label>
+              </div>
+            </fieldset>
+
+            <fieldset className="form-section">
+              <legend><span>4</span> Photo</legend>
+              <label>Upload a photo
+                <small>JPG or PNG, up to 5 MB. Use your own photo or one you may share.</small>
+                <input name="image" type="file" accept="image/*" /></label>
+            </fieldset>
           </> : <>
             <label>Username<input name="username" required autoComplete="username" /></label>
             <label>Password<input name="password" type="password" required autoComplete={panel === 'login' ? 'current-password' : 'new-password'} /></label>
           </>}
           {notice && <p role="status">{notice}</p>}
-          <button disabled={busy} type="submit">{busy ? 'Please wait...' : panel === 'craft' ? (editing ? 'Save changes' : 'Publish craft') : 'Continue'}</button>
-          <button disabled={busy} type="button" onClick={() => setPanel('')}>Cancel</button>
+          <div className="form-actions">
+            <button disabled={busy} type="button" onClick={() => setPanel('')}>Cancel</button>
+            <button className="primary" disabled={busy} type="submit">{busy ? 'Please wait...' : panel === 'craft' ? (editing ? 'Save changes' : 'Publish craft') : 'Continue'}</button>
+          </div>
         </form>
       </section>}
 
