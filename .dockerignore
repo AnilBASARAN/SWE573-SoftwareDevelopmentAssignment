@@ -1,0 +1,8 @@
+.git
+.venv
+**/__pycache__
+db.sqlite3
+media
+frontend/node_modules
+frontend/dist
+staticfiles

@@ -14,4 +14,4 @@ media/
 
 # React frontend
 node_modules/
-dist/
+dist/staticfiles/
