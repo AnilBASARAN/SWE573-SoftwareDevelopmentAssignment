@@ -39,7 +39,7 @@ git clone https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment.gi
 cd SWE573-SoftwareDevelopmentAssignment
 docker compose up --build
 ```
-Open http://localhost:8000 (API docs: http://localhost:8000/api/docs/). On start-up the container applies migrations and creates demo data with the test user `demo` / `CraftDemo2026!`.
+Open http://localhost:8000 (API docs: http://localhost:8000/api/docs/). On start-up the container applies migrations and creates demo data: 12 sample crafts with photos (see [photo attribution](crafts/seed_images/ATTRIBUTION.md)) and the test users `demo` and `traveler` (password `CraftDemo2026!`).
 
 ### Build and run the image alone
 ```bash
@@ -54,7 +54,9 @@ docker run -p 8000:8000 -e DJANGO_SECRET_KEY=change-me -e DATABASE_URL=postgres:
 | `DJANGO_DEBUG` | no | `True` (`False` in the Docker image) | Debug mode |
 | `DJANGO_ALLOWED_HOSTS` | no | `localhost,127.0.0.1` | Comma-separated host names |
 | `DATABASE_URL` | no | local SQLite file | PostgreSQL connection URL |
-| `DEMO_USERNAME`, `DEMO_PASSWORD` | no | `demo`, `CraftDemo2026!` | Test user created by `seed_demo` |
+| `DEMO_USERNAME`, `DEMO_PASSWORD` | no | `demo`, `CraftDemo2026!` | Test user created by `seed_demo` (owns the sample crafts) |
+| `DEMO2_USERNAME`, `DEMO2_PASSWORD` | no | `traveler`, `CraftDemo2026!` | Second test user, to check that crafts of others cannot be edited |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | no | `admin`, – | Admin for approving category suggestions at `/admin/`; created only when `ADMIN_PASSWORD` is set (generated on Render) |
 | `RENDER_EXTERNAL_HOSTNAME` | set by Render | – | Added to allowed hosts automatically |
 
 ### Deploy to Render
