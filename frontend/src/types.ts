@@ -1,0 +1,18 @@
+// Shape of a craft as returned by GET /api/crafts/.
+export type Craft = {
+  id: number
+  name: string
+  description: string
+  category: string
+  location: string
+  materials: string
+  weight: number | null
+  volume: string | null
+  production_process: string
+  can_edit: boolean
+  owner: string | null
+  tags: string[]
+  image: string | null
+  latitude: number | null
+  longitude: number | null
+}

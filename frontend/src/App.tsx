@@ -8,27 +8,13 @@ import markerIcon from 'leaflet/dist/images/marker-icon.png'
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
 import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import './App.css'
+import CraftDetail from './CraftDetail'
+import type { Craft } from './types'
 
 // Bundled builds cannot resolve Leaflet's default marker image paths, so set them explicitly.
 L.Icon.Default.imagePath = ''
 L.Icon.Default.mergeOptions({ iconUrl: markerIcon, iconRetinaUrl: markerIcon2x, shadowUrl: markerShadow })
 
-type Craft = {
-  id: number
-  name: string
-  description: string
-  category: string
-  location: string
-  materials: string
-  weight: number | null
-  volume: string | null
-  production_process: string
-  can_edit: boolean
-  tags: string[]
-  image: string | null
-  latitude: number | null
-  longitude: number | null
-}
 
 function LocationPicker({ onSelect }: { onSelect: (lat: string, lng: string) => void }) {
   useMapEvents({
@@ -107,10 +93,30 @@ function App() {
       })
       if (!response.ok) throw new Error('Could not delete craft')
       setCrafts(previous => previous.filter(item => item.id !== craft.id))
+      if (detailId === craft.id) openDetail(null)
       setNotice('Craft deleted.')
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Request failed')
     }
+  }
+
+  // Detail page state is kept in the URL (?craft=<id>) so the page can be linked and the back button works.
+  const [detailId, setDetailId] = useState(() => Number(new URLSearchParams(window.location.search).get('craft')) || null)
+  useEffect(() => {
+    const onPopState = () => setDetailId(Number(new URLSearchParams(window.location.search).get('craft')) || null)
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+  function openDetail(id: number | null) {
+    window.history.pushState(null, '', id ? '?craft=' + id : window.location.pathname)
+    setDetailId(id)
+  }
+  function startEdit(craft: Craft) {
+    setEditing(craft)
+    setLatitude(String(craft.latitude ?? ''))
+    setLongitude(String(craft.longitude ?? ''))
+    setNotice('')
+    setPanel('craft')
   }
 
   const [mineOnly, setMineOnly] = useState(false)
@@ -252,7 +258,15 @@ function App() {
         </form>
       </section>}
 
-      <main className="map-wrapper">
+      {detailId !== null && <CraftDetail
+        craft={crafts.find(item => item.id === detailId)}
+        loading={loading}
+        canEdit={Boolean(token) && Boolean(crafts.find(item => item.id === detailId)?.can_edit)}
+        onBack={() => openDetail(null)}
+        onEdit={startEdit}
+        onDelete={craft => void deleteCraft(craft)}
+      />}
+      {detailId === null && <main className="map-wrapper">
         <MapContainer
           center={[38, 25]}
           zoom={4}
@@ -278,36 +292,13 @@ function App() {
                     <strong>{craft.name}</strong>
                   </div>
                 </Tooltip>
-                <Popup maxWidth={260} maxHeight={280} autoPanPadding={[24, 24]}>
+                <Popup maxWidth={240} autoPanPadding={[24, 24]}>
                   <div className="craft-popup">
                     <h3>{craft.name}</h3>
-
-                    {craft.image && (
-                      <img
-                        src={craft.image}
-                        alt={craft.name}
-                        className="craft-popup-image"
-                      />
-                    )}
-
-                    <p>{craft.description}</p>
+                    {craft.image && <img src={craft.image} alt={craft.name} className="craft-popup-image" />}
                     <p>📍 {craft.location}</p>
-                    <p>Materials: {craft.materials}</p>
-                    {craft.weight !== null && <p>Weight: {craft.weight} g</p>}
-                    {craft.volume !== null && <p>Volume: {craft.volume} L</p>}
-                    {craft.production_process && <p>How it is made: {craft.production_process}</p>}
-                    <small>{craft.category}</small>
-                    {craft.tags.length > 0 && <p>Tags: {craft.tags.join(', ')}</p>}
-                    {token && craft.can_edit && <div className="account-controls">
-                      <button onClick={() => {
-                        setEditing(craft)
-                        setLatitude(String(craft.latitude ?? ''))
-                        setLongitude(String(craft.longitude ?? ''))
-                        setNotice('')
-                        setPanel('craft')
-                      }}>Edit</button>
-                      <button onClick={() => void deleteCraft(craft)}>Delete</button>
-                    </div>}
+                    <p><small>{craft.category}</small></p>
+                    <button type="button" onClick={() => openDetail(craft.id)}>View details</button>
                   </div>
                 </Popup>
               </Marker>
@@ -316,7 +307,7 @@ function App() {
 
         {loading && <div className="map-status">Loading crafts...</div>}
         {error && <div className="map-status">{error}</div>}
-      </main>
+      </main>}
     </div>
   )
 }

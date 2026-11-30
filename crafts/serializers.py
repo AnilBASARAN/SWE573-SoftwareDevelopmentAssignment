@@ -32,6 +32,7 @@ class CraftSerializer(serializers.ModelSerializer):
         return craft
 
     can_edit = serializers.SerializerMethodField()
+    owner = serializers.SlugRelatedField(slug_field='username', read_only=True)
 
     def get_can_edit(self, obj):
         request = self.context.get('request')
@@ -40,7 +41,7 @@ class CraftSerializer(serializers.ModelSerializer):
     class Meta:
         model = Craft
         fields = ['id', 'name', 'description', 'category', 'location', 'materials',
-                  'weight', 'volume', 'production_process', 'image', 'latitude', 'longitude', 'can_edit', 'tags', 'tag_names']
+                  'weight', 'volume', 'production_process', 'image', 'latitude', 'longitude', 'can_edit', 'owner', 'tags', 'tag_names']
 
     def validate_image(self, value):
         if value and value.size > 5 * 1024 * 1024:
