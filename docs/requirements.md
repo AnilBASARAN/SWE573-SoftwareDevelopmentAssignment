@@ -50,3 +50,7 @@ These requirements are a starting point, not the final list.
 | NFR-02: passwords are hashed by Django (PBKDF2); tokens are revoked on logout | Implemented security decision |
 | Ratings and comments remain **deferred** to after the MVP | Answers the open question; core contribution workflow had priority |
 | Database: SQLite locally, **PostgreSQL in deployment** | Matches the project scope's success criterion while keeping local setup simple |
+
+### Validation with potential users (30.11.2026)
+
+A short survey with 5 travellers ([results](user-survey/results.md)) confirmed FR-01 (5/5 want to browse without an account) and, among the craft-interested respondents, FR-06 and FR-10. It also raised the priority of ratings and reviews (4/5) and of mobile use (NFR-01, 4/5 phone) for the final milestone.
