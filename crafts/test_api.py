@@ -113,3 +113,25 @@ class CraftAPITests(APITestCase):
         self.assertEqual(self.client.post('/api/crafts/', payload, format='json').status_code, 400)
         Category.objects.filter(name='Metalwork').update(approved=True)
         self.assertEqual(self.client.post('/api/crafts/', payload, format='json').status_code, 201)
+
+    def test_craft_parts(self):
+        import json
+        owner = get_user_model().objects.create_user(username='maker', password='test-password-123')
+        self.client.force_authenticate(user=owner)
+        parts = [{'name': 'Body', 'materials': 'Walnut'}, {'name': 'Inlay', 'materials': 'Mother-of-pearl'},
+                 {'name': '', 'materials': ''}]
+        response = self.client.post('/api/crafts/', {**self.payload, 'parts_json': json.dumps(parts)}, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['parts'], [{'name': 'Body', 'materials': 'Walnut'},
+                                                  {'name': 'Inlay', 'materials': 'Mother-of-pearl'}])
+        url = f"/api/crafts/{response.data['id']}/"
+        # Updating replaces the parts; leaving the field out keeps them.
+        response = self.client.patch(url, {'parts_json': json.dumps([{'name': 'Lid', 'materials': 'Walnut'}])}, format='json')
+        self.assertEqual(response.data['parts'], [{'name': 'Lid', 'materials': 'Walnut'}])
+        response = self.client.patch(url, {'name': 'Inlaid box'}, format='json')
+        self.assertEqual(len(response.data['parts']), 1)
+        # A part needs a name, and invalid JSON is rejected.
+        for bad in (json.dumps([{'name': '', 'materials': 'Silver'}]), 'not json', json.dumps({'name': 'x'})):
+            response = self.client.patch(url, {'parts_json': bad}, format='json')
+            self.assertEqual(response.status_code, 400)
+

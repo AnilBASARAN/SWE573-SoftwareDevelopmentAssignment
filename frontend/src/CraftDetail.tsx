@@ -41,6 +41,15 @@ function CraftDetail({ craft, loading, canEdit, onBack, onEdit, onDelete }: Prop
             <h3>How it is made</h3>
             <p>{craft.production_process}</p>
           </>}
+          {craft.parts.length > 0 && <>
+            <h3>Parts</h3>
+            <table className="parts-table">
+              <thead><tr><th>Part</th><th>Materials</th></tr></thead>
+              <tbody>
+                {craft.parts.map((part, index) => <tr key={index}><td>{part.name}</td><td>{part.materials || '—'}</td></tr>)}
+              </tbody>
+            </table>
+          </>}
         </div>
 
         <aside className="detail-side">

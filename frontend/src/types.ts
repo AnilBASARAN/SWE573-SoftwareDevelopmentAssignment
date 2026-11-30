@@ -1,3 +1,5 @@
+export type CraftPart = { name: string; materials: string }
+
 // Shape of a craft as returned by GET /api/crafts/.
 export type Craft = {
   id: number
@@ -12,6 +14,7 @@ export type Craft = {
   can_edit: boolean
   owner: string | null
   tags: string[]
+  parts: CraftPart[]
   image: string | null
   latitude: number | null
   longitude: number | null

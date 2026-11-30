@@ -20,3 +20,5 @@ class SeedDemoTests(TestCase):
             self.assertEqual(crafts.count(), 12)
             self.assertFalse(crafts.filter(image='').exists())
             self.assertTrue(all(c.image.storage.exists(c.image.name) for c in crafts))
+            box = crafts.get(name='Mother-of-Pearl Inlaid Box')
+            self.assertEqual([p.name for p in box.parts.all()], ['Body and lid', 'Inlay', 'Hinges'])

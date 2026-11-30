@@ -1,7 +1,14 @@
+import json
 import math
 from rest_framework import serializers
-from .models import Craft, Tag, Category
+from .models import Craft, CraftPart, Tag, Category
 from django.db import transaction
+
+
+class CraftPartSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CraftPart
+        fields = ['name', 'materials']
 
 
 class CraftSerializer(serializers.ModelSerializer):
@@ -9,6 +16,38 @@ class CraftSerializer(serializers.ModelSerializer):
     volume = serializers.DecimalField(max_digits=10, decimal_places=3, min_value=0, required=False, allow_null=True)
     tags = serializers.SlugRelatedField(slug_field='name', many=True, read_only=True)
     tag_names = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=510)
+    parts = CraftPartSerializer(many=True, read_only=True)
+    # Parts are sent as a JSON list in one field, so they also work with multipart forms (photo upload).
+    parts_json = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    def validate_parts_json(self, value):
+        if not value.strip():
+            return []
+        try:
+            items = json.loads(value)
+        except json.JSONDecodeError:
+            raise serializers.ValidationError('Parts must be a JSON list.')
+        if not isinstance(items, list) or len(items) > 20:
+            raise serializers.ValidationError('Use a list of at most 20 parts.')
+        parts = []
+        for item in items:
+            if not isinstance(item, dict):
+                raise serializers.ValidationError('Each part needs a name.')
+            name = str(item.get('name', '')).strip()
+            materials = str(item.get('materials', '')).strip()
+            if not name and not materials:
+                continue  # ignore empty rows from the form
+            if not name or len(name) > 100 or len(materials) > 200:
+                raise serializers.ValidationError('Each part needs a name (max 100 characters); materials max 200.')
+            parts.append({'name': name, 'materials': materials})
+        return parts
+
+    @staticmethod
+    def _set_parts(craft, parts):
+        craft.parts.all().delete()
+        getattr(craft, '_prefetched_objects_cache', {}).pop('parts', None)
+        CraftPart.objects.bulk_create(
+            CraftPart(craft=craft, position=i, **part) for i, part in enumerate(parts))
 
     def validate_tag_names(self, value):
         names = list(dict.fromkeys(name.strip().lower() for name in value.split(',') if name.strip()))
@@ -19,16 +58,21 @@ class CraftSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         names = validated_data.pop('tag_names', [])
+        parts = validated_data.pop('parts_json', [])
         craft = super().create(validated_data)
         craft.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+        self._set_parts(craft, parts)
         return craft
 
     @transaction.atomic
     def update(self, instance, validated_data):
         names = validated_data.pop('tag_names', None)
+        parts = validated_data.pop('parts_json', None)
         craft = super().update(instance, validated_data)
         if names is not None:
             craft.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+        if parts is not None:
+            self._set_parts(craft, parts)
         return craft
 
     can_edit = serializers.SerializerMethodField()
@@ -41,7 +85,7 @@ class CraftSerializer(serializers.ModelSerializer):
     class Meta:
         model = Craft
         fields = ['id', 'name', 'description', 'category', 'location', 'materials',
-                  'weight', 'volume', 'production_process', 'image', 'latitude', 'longitude', 'can_edit', 'owner', 'tags', 'tag_names']
+                  'weight', 'volume', 'production_process', 'image', 'latitude', 'longitude', 'can_edit', 'owner', 'tags', 'tag_names', 'parts', 'parts_json']
 
     def validate_image(self, value):
         if value and value.size > 5 * 1024 * 1024:

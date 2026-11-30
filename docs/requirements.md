@@ -50,3 +50,9 @@ These requirements are a starting point, not the final list.
 | NFR-02: passwords are hashed by Django (PBKDF2); tokens are revoked on logout | Implemented security decision |
 | Ratings and comments remain **deferred** to after the MVP | Answers the open question; core contribution workflow had priority |
 | Database: SQLite locally, **PostgreSQL in deployment** | Matches the project scope's success criterion while keeping local setup simple |
+
+### v0.3 — after the MVP submission (30.11.2026)
+
+| ID | Requirement | Reason |
+| --- | --- | --- |
+| FR-12 | Users can optionally list the **parts** of a craft, each with its own materials (e.g. a walnut body with mother-of-pearl inlay). | Instructor feedback: many crafts combine parts made of different materials, which a single "materials" field cannot describe. |

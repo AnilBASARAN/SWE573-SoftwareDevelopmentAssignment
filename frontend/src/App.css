@@ -99,3 +99,13 @@ body {
 .form-panel .form-actions button { margin: 0; border-radius: 6px; border: 1px solid #b9c8c4; background: white; padding: 8px 16px; cursor: pointer; }
 .form-panel .form-actions button.primary { background: #173b35; border-color: #173b35; color: white; font-weight: bold; }
 @media (max-width: 600px) { .field-row, .suggest-row { grid-template-columns: 1fr; } .form-section { margin: 10px 8px; padding: 12px; } }
+
+/* Parts of a craft: editable rows in the form, a table on the detail page. */
+.parts-editor { display: grid; gap: 6px; margin-bottom: 14px; padding: 10px; background: #f1f6f4; border-radius: 8px; }
+.part-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 6px; }
+.form-panel .part-row button, .form-panel .add-part { margin: 0; border: 1px solid #b9c8c4; border-radius: 6px; background: white; cursor: pointer; }
+.form-panel .add-part { justify-self: start; padding: 6px 12px; font-weight: bold; color: #173b35; }
+.parts-table { border-collapse: collapse; width: 100%; background: white; border-radius: 8px; overflow: hidden; }
+.parts-table th, .parts-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e0ddd5; }
+.parts-table th { background: #dcebe6; color: #173b35; }
+@media (max-width: 600px) { .part-row { grid-template-columns: 1fr 1fr auto; } }
