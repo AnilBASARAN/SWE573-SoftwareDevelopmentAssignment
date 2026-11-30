@@ -3,7 +3,15 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import L from 'leaflet'
+import markerIcon from 'leaflet/dist/images/marker-icon.png'
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
+import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import './App.css'
+
+// Bundled builds cannot resolve Leaflet's default marker image paths, so set them explicitly.
+L.Icon.Default.imagePath = ''
+L.Icon.Default.mergeOptions({ iconUrl: markerIcon, iconRetinaUrl: markerIcon2x, shadowUrl: markerShadow })
 
 type Craft = {
   id: number
