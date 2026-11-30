@@ -1,0 +1,22 @@
+$ npm run build
+
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 59 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:   0.29 kB
+dist/assets/index-W2fCpTHE.css   16.35 kB │ gzip:   6.79 kB
+dist/assets/index-UwmSl8eC.js   383.57 kB │ gzip: 116.41 kB
+
+✓ built in 408ms
+
+$ npm run lint
+
+> frontend@0.0.0 lint
+> eslint .
+
+(exit code 0)

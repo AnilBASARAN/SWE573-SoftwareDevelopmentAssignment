@@ -48,3 +48,24 @@ Media storage (planned): uploaded craft photographs
 - Document run commands and dependencies after verified setup.
 
 Status: proposed design, not an as-built system diagram.
+
+## Update for Milestone 2 (implemented architecture)
+
+The implemented MVP differs from the v0.1 plan in these points:
+
+- **PostGIS is not used.** Coordinates are stored as two float fields; spatial queries are not needed yet because filtering is done on the client.
+- **Single deployable container.** The React app is built in a Docker build stage and served by Django through WhiteNoise, so the API and frontend share one origin (no CORS configuration needed).
+- **Database:** PostgreSQL in deployment (`DATABASE_URL`), SQLite for local development.
+- **Authentication:** DRF token authentication; the token is kept in session storage and revoked on logout.
+- **Category moderation:** `Category.approved` flag; suggestions are created unapproved and approved in the Django admin.
+- **Media:** uploaded photos are stored on the application server's disk (not persistent on the free hosting tier; object storage planned).
+
+```text
+Browser (React + TypeScript + Leaflet)
+        |  HTTPS, same origin
+gunicorn -> Django + DRF  (WhiteNoise serves the built React app and static files)
+        |
+PostgreSQL (Render)            Media files: container disk
+```
+
+Data model: `User 1—* Craft *—1 Category`, `Craft *—* Tag`.
