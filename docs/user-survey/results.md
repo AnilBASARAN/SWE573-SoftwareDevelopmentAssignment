@@ -52,13 +52,15 @@ The survey was designed in Milestone 1 ([#2](https://github.com/AnilBASARAN/SWE5
 | Q9 Ratings and reviews | **4/5 yes** |
 | Q10 Device | 4 phone, 1 computer |
 
-## Findings and Impact on Requirements
+## Findings
 
-1. **Browsing without an account is the clearest need (5/5).** This confirms FR-01; registration stays required only for contributing.
-2. **The product serves a subset of travellers.** All respondents travel, but only 2 of 5 are interested in local crafts, and 3 of 5 do not look for them today. Both interested respondents wanted the map (FR-10) and the production details (FR-06, FR-07). The target user is therefore the *craft-interested traveller*, not every traveller.
-3. **Ratings and reviews are wanted (4/5).** They were deferred in the MVP scope; they become the first priority for the final milestone.
-4. **Most people would use a phone (4/5).** NFR-01 (mobile) is more important than assumed; a full mobile acceptance test is planned and the layout will be checked on phones first.
-5. **Few would contribute (1/5).** Most users will only browse, so content quality depends on a small number of contributors and on curated initial data. This supports the moderated category catalogue (FR-08) and keeping the contribution form short.
+The results are consistent with the requirements and the MVP report; they do not change the scope.
+
+1. **Browsing without an account (FR-01):** 5/5 yes.
+2. **Map and production details (FR-10, FR-06, FR-07):** 3/5 yes overall, and 2/2 among the respondents interested in local crafts, who are the target users described in the README.
+3. **Ratings and reviews:** 4/5 yes. This supports the plan in the report to add them in the final milestone.
+4. **Device (NFR-01):** 4/5 would use a phone, which supports the mobile requirement and the planned mobile acceptance test.
+5. **Contributing (FR-04):** 1/5 would add a craft, so most users are expected to browse; this fits the moderated category catalogue (FR-08) and the curated demo data.
 
 ## Limitations
 
