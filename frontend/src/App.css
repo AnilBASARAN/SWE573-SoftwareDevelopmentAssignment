@@ -48,3 +48,13 @@ body {
 .form-panel label { display: grid; gap: 4px; margin-bottom: 10px; }
 .form-panel input, .form-panel textarea, .form-panel button { font: inherit; padding: 8px; max-width: 100%; }
 .form-panel button { margin-right: 8px; }
+
+/* Keep long craft popups inside the map: fixed photo height, scrollable text. */
+.craft-popup { min-width: 200px; }
+.craft-popup h3 { margin: 0 0 6px; }
+.craft-popup p { margin: 6px 0; }
+.craft-popup-image { width: 100%; height: 120px; object-fit: cover; border-radius: 6px; }
+
+/* Hover preview on map markers: photo and name only. */
+.craft-tooltip { width: 150px; text-align: center; white-space: normal; }
+.craft-tooltip img { display: block; width: 100%; height: 90px; object-fit: cover; border-radius: 4px; margin-bottom: 4px; }

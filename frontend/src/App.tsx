@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import markerIcon from 'leaflet/dist/images/marker-icon.png'
@@ -254,8 +254,8 @@ function App() {
 
       <main className="map-wrapper">
         <MapContainer
-          center={[0, 0]}
-          zoom={2}
+          center={[38, 25]}
+          zoom={4}
           minZoom={1}
           maxBounds={[[-85, -180], [85, 180]]}
           maxBoundsViscosity={1}
@@ -272,15 +272,21 @@ function App() {
                 key={craft.id}
                 position={[craft.latitude!, craft.longitude!]}
               >
-                <Popup>
-                  <div style={{ minWidth: '180px' }}>
+                <Tooltip direction="top" offset={[0, -36]} opacity={1}>
+                  <div className="craft-tooltip">
+                    {craft.image && <img src={craft.image} alt="" />}
+                    <strong>{craft.name}</strong>
+                  </div>
+                </Tooltip>
+                <Popup maxWidth={260} maxHeight={280} autoPanPadding={[24, 24]}>
+                  <div className="craft-popup">
                     <h3>{craft.name}</h3>
 
                     {craft.image && (
                       <img
                         src={craft.image}
                         alt={craft.name}
-                        style={{ width: '100%', borderRadius: '6px' }}
+                        className="craft-popup-image"
                       />
                     )}
 
