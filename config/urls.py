@@ -18,13 +18,10 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include, re_path
-from django.views.static import serve
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
-from django.conf import settings
-from django.conf.urls.static import static
 
 from rest_framework.authtoken.views import obtain_auth_token
-from crafts.views import RegisterView, LogoutView
+from crafts.views import RegisterView, LogoutView, stored_file
 
 urlpatterns = [
     path('api/auth/logout/', LogoutView.as_view()),
@@ -37,11 +34,5 @@ urlpatterns = [
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
-else:
-    # MVP: serve uploaded media from the app container (ephemeral on free hosting).
-    urlpatterns += [re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT})]
+# Uploaded photos are served from the database (crafts/storage.py).
+urlpatterns += [re_path(r'^media/(?P<path>.+)$', stored_file)]

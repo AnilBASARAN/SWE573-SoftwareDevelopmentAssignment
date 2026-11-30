@@ -136,7 +136,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
-    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    # Uploaded photos are kept in the database so they survive redeploys (see crafts/storage.py).
+    'default': {'BACKEND': 'crafts.storage.DatabaseStorage'},
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
 # The built React app (frontend/dist) is served from the site root by WhiteNoise.

@@ -85,3 +85,16 @@ class CategorySuggestionView(APIView):
             return Response({'name': existing.name, 'approved': existing.approved})
         category, created = Category.objects.get_or_create(name=name)
         return Response({'name': category.name, 'approved': category.approved}, status=201 if created else 200)
+
+
+def stored_file(request, path):
+    """Serve an uploaded photo from the database (see crafts/storage.py)."""
+    import mimetypes
+    from django.http import Http404, HttpResponse
+    from .models import StoredFile
+    stored = StoredFile.objects.filter(name=path).first()
+    if stored is None:
+        raise Http404('File not found')
+    response = HttpResponse(bytes(stored.content), content_type=mimetypes.guess_type(path)[0] or 'application/octet-stream')
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response

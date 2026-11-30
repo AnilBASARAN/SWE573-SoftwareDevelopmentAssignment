@@ -58,14 +58,14 @@ The implemented MVP differs from the v0.1 plan in these points:
 - **Database:** PostgreSQL in deployment (`DATABASE_URL`), SQLite for local development.
 - **Authentication:** DRF token authentication; the token is kept in session storage and revoked on logout.
 - **Category moderation:** `Category.approved` flag; suggestions are created unapproved and approved in the Django admin.
-- **Media:** uploaded photos are stored on the application server's disk (not persistent on the free hosting tier; object storage planned).
+- **Media:** uploaded photos are stored in PostgreSQL through a custom Django storage backend (`crafts/storage.py`) and served at `/media/...`. The free hosting tier has no persistent disk, so files written to disk were lost on every redeploy. Object storage (e.g. S3) remains the option for a larger system.
 
 ```text
 Browser (React + TypeScript + Leaflet)
         |  HTTPS, same origin
 gunicorn -> Django + DRF  (WhiteNoise serves the built React app and static files)
         |
-PostgreSQL (Render)            Media files: container disk
+PostgreSQL (Render): data and uploaded photos
 ```
 
 Data model: `User 1—* Craft *—1 Category`, `Craft *—* Tag`.
