@@ -68,4 +68,6 @@ gunicorn -> Django + DRF  (WhiteNoise serves the built React app and static file
 PostgreSQL (Render): data and uploaded photos
 ```
 
-Data model: `User 1—* Craft *—1 Category`, `Craft *—* Tag`.
+Data model: `User 1—* Craft *—1 Category`, `Craft *—* Tag`, `Craft 1—* CraftPart`.
+
+UML diagrams of the implemented system (class, sequence of the add-craft workflow, category state machine): [docs/diagrams](diagrams/README.md).

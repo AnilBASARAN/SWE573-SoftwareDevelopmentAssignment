@@ -1,0 +1,46 @@
+classDiagram
+    direction LR
+    class User {
+        <<Django auth>>
+        username
+        password : PBKDF2 hash
+    }
+    class Token {
+        <<DRF authtoken>>
+        key
+    }
+    class Craft {
+        name : str
+        description : text
+        location : str
+        materials : str
+        production_process : text
+        weight : int, grams [0..1]
+        volume : decimal, litres [0..1]
+        latitude : float [0..1]
+        longitude : float [0..1]
+        image : photo [0..1]
+    }
+    class Category {
+        name : str, unique
+        approved : bool
+    }
+    class Tag {
+        name : str, unique, lowercase
+    }
+    class CraftPart {
+        name : str
+        materials : str
+        position : int
+    }
+    class StoredFile {
+        name : str, unique
+        content : bytes
+        size : int
+    }
+    User "1" -- "0..1" Token : logs in with
+    User "0..1" -- "0..*" Craft : owns (SET_NULL)
+    Craft "0..*" --> "1" Category : category (PROTECT)
+    Craft "0..*" -- "0..*" Tag : tags
+    Craft "1" *-- "0..20" CraftPart : parts (CASCADE)
+    Craft ..> StoredFile : image is stored as

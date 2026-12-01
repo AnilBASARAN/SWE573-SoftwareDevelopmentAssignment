@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    actor Elif as Elif (contributor)
+    participant UI as React UI<br/>(App.tsx)
+    participant SV as CategorySuggestionView
+    actor Mod as Moderator
+    participant CV as CraftListView
+    participant S as CraftSerializer
+    participant DB as PostgreSQL
+
+    Elif->>UI: type "Puppetry", click Suggest
+    UI-)SV: POST /api/crafts/categories/suggest/
+    SV->>DB: find category (name, case-insensitive)
+    alt already exists
+        SV-->>UI: 200 {name, approved}
+    else new name
+        SV->>DB: create Category(approved=False)
+        SV-->>UI: 201 {name, approved: false}
+    end
+    UI-->>Elif: "submitted for administrator approval"
+
+    Mod->>DB: Django admin: tick Approved
+
+    Elif->>UI: fill form, add parts, click map, choose photo, Publish
+    UI-)CV: POST /api/crafts/ (multipart, Authorization: Token)
+    alt missing or invalid token
+        CV-->>UI: 401 Unauthorized
+    else authenticated
+        CV->>S: is_valid()
+        alt invalid (unapproved category, one coordinate, >5 MB photo, >10 tags...)
+            S-->>CV: errors
+            CV-->>UI: 400 Bad Request + errors
+        else valid
+            CV->>S: save(owner = request.user)
+            critical transaction.atomic
+                S->>DB: INSERT Craft (photo bytes -> StoredFile)
+                loop each tag
+                    S->>DB: get_or_create Tag
+                end
+                S->>DB: replace CraftParts (bulk_create)
+            end
+            CV-->>UI: 201 Created + craft JSON
+            UI-->>Elif: new pin on the map
+        end
+    end
