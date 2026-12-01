@@ -1,0 +1,18 @@
+stateDiagram-v2
+    direction TB
+    [*] --> Suggested : suggest(name) [name not taken]<br/>/ approved = False
+    [*] --> Approved : seed_demo / migration 0007
+    Suggested --> Approved : moderator ticks Approved
+    Approved --> Suggested : moderator unticks Approved
+    Suggested --> [*] : moderator deletes
+    Approved --> [*] : moderator deletes<br/>[no craft uses it]
+
+    note left of Suggested
+        Hidden from GET /api/crafts/categories/
+        Choosing it for a craft returns 400
+        Suggesting the same name again returns it (200)
+    end note
+    note right of Approved
+        Listed and selectable in the form
+        PROTECT: cannot be deleted while crafts use it
+    end note
