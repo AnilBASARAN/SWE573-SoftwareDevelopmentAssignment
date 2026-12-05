@@ -45,9 +45,14 @@ function CraftDetail({ craft, loading, canEdit, onBack, onEdit, onDelete }: Prop
           {craft.parts.length > 0 && <>
             <h3>Parts</h3>
             <table className="parts-table">
-              <thead><tr><th>Part</th><th>Materials</th></tr></thead>
+              <thead><tr><th>Part</th><th>Materials</th><th>Weight</th><th>Volume</th></tr></thead>
               <tbody>
-                {craft.parts.map((part, index) => <tr key={index}><td>{part.name}</td><td>{part.materials || '—'}</td></tr>)}
+                {craft.parts.map((part, index) => <tr key={index}>
+                  <td>{part.name}</td>
+                  <td>{part.materials || '—'}</td>
+                  <td>{part.weight === null ? '—' : part.weight + ' g'}</td>
+                  <td>{part.volume === null ? '—' : part.volume + ' L'}</td>
+                </tr>)}
               </tbody>
             </table>
           </>}
