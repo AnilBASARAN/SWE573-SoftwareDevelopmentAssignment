@@ -49,6 +49,9 @@ class CraftPart(models.Model):
     craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name='parts')
     name = models.CharField(max_length=100)
     materials = models.CharField(max_length=200, blank=True, default='')
+    # Optional measurements of this part, in the same units as the craft (FR-07): grams and litres.
+    weight = models.PositiveIntegerField(null=True, blank=True)
+    volume = models.DecimalField(max_digits=10, decimal_places=3, null=True, blank=True)
     position = models.PositiveSmallIntegerField(default=0)
 
     class Meta:

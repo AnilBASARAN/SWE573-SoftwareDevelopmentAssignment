@@ -1,5 +1,6 @@
 import json
 import math
+from decimal import Decimal, InvalidOperation
 from rest_framework import serializers
 from .models import Craft, CraftPart, Tag, Category
 from django.db import transaction
@@ -8,7 +9,7 @@ from django.db import transaction
 class CraftPartSerializer(serializers.ModelSerializer):
     class Meta:
         model = CraftPart
-        fields = ['name', 'materials']
+        fields = ['name', 'materials', 'weight', 'volume']
 
 
 class CraftSerializer(serializers.ModelSerializer):
@@ -33,14 +34,42 @@ class CraftSerializer(serializers.ModelSerializer):
         for item in items:
             if not isinstance(item, dict):
                 raise serializers.ValidationError('Each part needs a name.')
-            name = str(item.get('name', '')).strip()
-            materials = str(item.get('materials', '')).strip()
-            if not name and not materials:
+            name = str(item.get('name') or '').strip()
+            materials = str(item.get('materials') or '').strip()
+            weight = self._part_weight(item.get('weight'))
+            volume = self._part_volume(item.get('volume'))
+            if not name and not materials and weight is None and volume is None:
                 continue  # ignore empty rows from the form
             if not name or len(name) > 100 or len(materials) > 200:
                 raise serializers.ValidationError('Each part needs a name (max 100 characters); materials max 200.')
-            parts.append({'name': name, 'materials': materials})
+            parts.append({'name': name, 'materials': materials, 'weight': weight, 'volume': volume})
         return parts
+
+    @staticmethod
+    def _part_weight(value):
+        """Optional weight of a part in grams: a whole number of at least 0."""
+        if value is None or str(value).strip() == '':
+            return None
+        try:
+            number = Decimal(str(value).strip())
+        except InvalidOperation:
+            raise serializers.ValidationError('Part weight must be a number of grams.')
+        if not number.is_finite() or number < 0 or number != number.to_integral_value() or number > 2147483647:
+            raise serializers.ValidationError('Part weight must be a whole number of grams, 0 or more.')
+        return int(number)
+
+    @staticmethod
+    def _part_volume(value):
+        """Optional volume of a part in litres: at least 0, at most 3 decimal places."""
+        if value is None or str(value).strip() == '':
+            return None
+        try:
+            number = Decimal(str(value).strip())
+        except InvalidOperation:
+            raise serializers.ValidationError('Part volume must be a number of litres.')
+        if not number.is_finite() or number < 0 or number >= Decimal('10000000') or number.as_tuple().exponent < -3:
+            raise serializers.ValidationError('Part volume must be 0 or more litres, with at most 3 decimals.')
+        return number
 
     @staticmethod
     def _set_parts(craft, parts):
