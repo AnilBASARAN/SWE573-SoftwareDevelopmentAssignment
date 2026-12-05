@@ -10,7 +10,7 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import './App.css'
 import CraftDetail from './CraftDetail'
 import { hideBrokenImage } from './hideBrokenImage'
-import type { Craft, CraftPart } from './types'
+import type { Craft, CraftPartRow } from './types'
 
 // Bundled builds cannot resolve Leaflet's default marker image paths, so set them explicitly.
 L.Icon.Default.imagePath = ''
@@ -33,7 +33,7 @@ function App() {
   const [categories, setCategories] = useState<string[]>([])
   const [suggestion, setSuggestion] = useState('')
   const [editing, setEditing] = useState<Craft | null>(null)
-  const [partRows, setPartRows] = useState<CraftPart[]>([])
+  const [partRows, setPartRows] = useState<CraftPartRow[]>([])
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')
   const [crafts, setCrafts] = useState<Craft[]>([])
@@ -115,7 +115,7 @@ function App() {
   }
   function startEdit(craft: Craft) {
     setEditing(craft)
-    setPartRows(craft.parts)
+    setPartRows(craft.parts.map(part => ({ ...part, weight: part.weight === null ? '' : String(part.weight), volume: part.volume ?? '' })))
     setLatitude(String(craft.latitude ?? ''))
     setLongitude(String(craft.longitude ?? ''))
     setNotice('')
@@ -276,18 +276,22 @@ function App() {
                 <textarea name="production_process" rows={4} defaultValue={editing?.production_process} /></label>
               <div className="parts-editor">
                 <strong>Parts</strong>
-                <small>If the craft has parts made of different materials, such as a wooden body with shell inlay, list each part.</small>
+                <small>If the craft has parts made of different materials, such as a wooden body with shell inlay, list each part. Weight (grams) and volume (litres) are optional.</small>
                 {partRows.map((part, index) => (
                   <div className="part-row" key={index}>
                     <input aria-label={'Part ' + (index + 1) + ' name'} placeholder="Part, e.g. Body" maxLength={100} value={part.name}
                       onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, name: event.target.value } : row))} />
                     <input aria-label={'Part ' + (index + 1) + ' materials'} placeholder="Materials, e.g. Walnut wood" maxLength={200} value={part.materials}
                       onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, materials: event.target.value } : row))} />
+                    <input aria-label={'Part ' + (index + 1) + ' weight in grams'} placeholder="Weight (g)" type="number" min="0" step="1" value={part.weight}
+                      onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, weight: event.target.value } : row))} />
+                    <input aria-label={'Part ' + (index + 1) + ' volume in litres'} placeholder="Volume (L)" type="number" min="0" step="0.001" value={part.volume}
+                      onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, volume: event.target.value } : row))} />
                     <button type="button" aria-label={'Remove part ' + (index + 1)} onClick={() => setPartRows(rows => rows.filter((_, i) => i !== index))}>✕</button>
                   </div>
                 ))}
                 <button type="button" className="add-part" disabled={partRows.length >= 20}
-                  onClick={() => setPartRows(rows => [...rows, { name: '', materials: '' }])}>+ Add a part</button>
+                  onClick={() => setPartRows(rows => [...rows, { name: '', materials: '', weight: '', volume: '' }])}>+ Add a part</button>
                 <input type="hidden" name="parts_json" value={JSON.stringify(partRows)} />
               </div>
               <div className="field-row">

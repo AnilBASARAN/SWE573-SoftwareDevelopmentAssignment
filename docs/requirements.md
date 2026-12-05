@@ -56,3 +56,9 @@ These requirements are a starting point, not the final list.
 | ID | Requirement | Reason |
 | --- | --- | --- |
 | FR-12 | Users can optionally list the **parts** of a craft, each with its own materials (e.g. a walnut body with mother-of-pearl inlay). | Instructor feedback: many crafts combine parts made of different materials, which a single "materials" field cannot describe. |
+
+### v0.4 — after the MVP presentation (05.12.2026)
+
+| ID | Change | Reason |
+| --- | --- | --- |
+| FR-12 | Each part can also have an optional **weight (grams)** and **volume (litres)** for its materials. | Feedback at the MVP presentation: the materials of each part should carry their own measurements, optionally. |

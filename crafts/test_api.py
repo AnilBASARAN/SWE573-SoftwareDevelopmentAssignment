@@ -122,12 +122,12 @@ class CraftAPITests(APITestCase):
                  {'name': '', 'materials': ''}]
         response = self.client.post('/api/crafts/', {**self.payload, 'parts_json': json.dumps(parts)}, format='json')
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data['parts'], [{'name': 'Body', 'materials': 'Walnut'},
-                                                  {'name': 'Inlay', 'materials': 'Mother-of-pearl'}])
+        self.assertEqual([(p['name'], p['materials']) for p in response.data['parts']],
+                         [('Body', 'Walnut'), ('Inlay', 'Mother-of-pearl')])
         url = f"/api/crafts/{response.data['id']}/"
         # Updating replaces the parts; leaving the field out keeps them.
         response = self.client.patch(url, {'parts_json': json.dumps([{'name': 'Lid', 'materials': 'Walnut'}])}, format='json')
-        self.assertEqual(response.data['parts'], [{'name': 'Lid', 'materials': 'Walnut'}])
+        self.assertEqual([(p['name'], p['materials']) for p in response.data['parts']], [('Lid', 'Walnut')])
         response = self.client.patch(url, {'name': 'Inlaid box'}, format='json')
         self.assertEqual(len(response.data['parts']), 1)
         # A part needs a name, and invalid JSON is rejected.
@@ -135,3 +135,20 @@ class CraftAPITests(APITestCase):
             response = self.client.patch(url, {'parts_json': bad}, format='json')
             self.assertEqual(response.status_code, 400)
 
+
+    def test_part_weight_and_volume_are_optional(self):
+        import json
+        owner = get_user_model().objects.create_user(username='maker2', password='test-password-123')
+        self.client.force_authenticate(user=owner)
+        parts = [{'name': 'Body', 'materials': 'Walnut', 'weight': 520, 'volume': '0.750'},
+                 {'name': 'Inlay', 'materials': 'Mother-of-pearl', 'weight': '', 'volume': None},
+                 {'name': 'Hinges', 'materials': 'Brass', 'weight': '35'}]
+        response = self.client.post('/api/crafts/', {**self.payload, 'parts_json': json.dumps(parts)}, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual([(p['name'], p['weight'], p['volume']) for p in response.data['parts']],
+                         [('Body', 520, '0.750'), ('Inlay', None, None), ('Hinges', 35, None)])
+        url = f"/api/crafts/{response.data['id']}/"
+        # Negative, fractional grams, more than 3 decimals of litres and text are rejected.
+        for bad in ({'weight': -1}, {'weight': 1.5}, {'volume': '-0.1'}, {'volume': '0.1234'}, {'weight': 'heavy'}):
+            response = self.client.patch(url, {'parts_json': json.dumps([{'name': 'Body', **bad}])}, format='json')
+            self.assertEqual(response.status_code, 400, bad)
