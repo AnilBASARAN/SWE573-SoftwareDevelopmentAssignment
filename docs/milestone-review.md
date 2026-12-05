@@ -7,10 +7,9 @@
 This review was written **after the MVP presentation** and reflects the feedback received there.
 
 ### Feedback from the presentation
-- **Measurements should be flexible:** the user should be able to choose the unit for weight and volume, not only grams and litres.
-- **Several materials per craft, each with optional measurements:** a craft can have more than one material, and each material can optionally have its own weight and volume.
+- **Each part of a craft needs its own details:** for every part, the material type (e.g. iron, gold, walnut wood) and an optional weight (grams) and volume (litres).
 
-The parts feature (FR-12: each part with its own materials) is the first step; per-part weight and volume and unit choice are planned in §8.
+The parts feature (FR-12: each part with its materials) is the first step; material type and per-part weight and volume are planned in §8.
 
 ---
 
@@ -135,7 +134,7 @@ Code freeze: **6 December 2026**; final demo: 8 December; final report: 11 Decem
 | When | Work |
 | --- | --- |
 | Before code freeze (6 Dec) | Make the core flows reliable — **add, list and search crafts** — tested on the live system; fix what breaks |
-| Before code freeze (6 Dec) | Presentation feedback: optional weight and volume **per part/material**, and a unit choice for weight and volume |
+| Before code freeze (6 Dec) | Presentation feedback: for each part, a **material type** and optional **weight (g)** and **volume (L)** |
 | Before code freeze (6 Dec) | Round coordinates in the API as well (NFR-06) |
 | 6–11 Dec | Final report, user manual, updated requirement table and test results |
 | After the course | Ratings and comments, multiple photos, server-side search, moderator view in the app, object storage for photos |
