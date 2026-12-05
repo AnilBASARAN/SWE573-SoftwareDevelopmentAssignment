@@ -62,3 +62,4 @@ These requirements are a starting point, not the final list.
 | ID | Change | Reason |
 | --- | --- | --- |
 | FR-12 | Each part can also have an optional **weight (grams)** and **volume (litres)** for its materials. | Feedback at the MVP presentation: the materials of each part should carry their own measurements, optionally. |
+| FR-02 | Search also covers the description and the parts of a craft; it ignores Turkish letter case and accents ("iznik" finds "İznik"), and all words of the query must match. A separate **material filter** checks the craft's materials and its parts' materials. | Live testing showed that "iznik" did not find "İznik"; searching by material was requested after the presentation. |
