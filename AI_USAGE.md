@@ -18,6 +18,7 @@ This file records how AI tools were used in this project, as required by the cou
 | 30.11.2026 | Claude Code | `seed_demo` management command (categories, demo user, sample crafts) | High: generated code | Ran it twice to confirm it is idempotent; logged in with the demo user |
 | 30.11.2026 | Claude Code | Drafting this milestone report, the SRS changelog and the architecture update | High: draft text | Checked every claim against the code and test output; corrected the requirement statuses |
 | 30.11.2026 | Claude Code | Shortened the Milestone 1 survey into a 10-question image form and summarised the collected answers in docs/user-survey/results.md | Medium: wording and summary drafted by AI; responses collected by me from real people | I sent the form myself and pasted the real answers; counts were computed from the raw answers and checked |
+| 05.12.2026 | Claude Code | Drafting the MVP milestone review (docs/milestone-review.md) | Medium: draft text; feedback and decisions are mine | Checked every claim against the code, tests, issues, PRs and commits; statuses aligned with the MVP report |
 
 ## Summary
 
