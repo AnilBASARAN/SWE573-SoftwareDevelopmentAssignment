@@ -1,0 +1,588 @@
+openapi: 3.0.3
+info:
+  title: Local Craft Discovery Guide API
+  version: 0.9.0
+  description: REST API for browsing, creating and managing local craft entries.
+paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthToken'
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      summary: 'Log out: delete the token on the server'
+      tags:
+      - auth
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: Token deleted
+        '401':
+          description: Not logged in
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      summary: Create an account and get a token
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              Register:
+                value:
+                  username: elif_traveler
+                  password: Kapadokya-Bursa-2026
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              examples:
+                Token:
+                  value:
+                    token: 9944b09199c62bcf9418ad846dd0e4bbdfc6ee4b
+          description: ''
+        '400':
+          description: Username taken or password too weak
+  /api/crafts/:
+    get:
+      operationId: crafts_list
+      summary: List all crafts (public)
+      tags:
+      - crafts
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Craft'
+          description: ''
+    post:
+      operationId: crafts_create
+      description: Send multipart/form-data to include a photo (field "image", max
+        5 MB). Coordinates are rounded to 2 decimals. Unapproved categories return
+        400.
+      summary: Create a craft (logged in)
+      tags:
+      - crafts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Craft'
+            examples:
+              CreateACraftWithTagsAndParts:
+                value:
+                  name: Karagöz Shadow Puppet
+                  description: Translucent leather figures used in shadow theatre.
+                  category: Woodwork
+                  location: Bursa, Turkey
+                  materials: Camel leather, natural dyes
+                  production_process: The leather is scraped thin, cut, dyed and joined
+                    with string.
+                  weight: 45
+                  latitude: 40.18
+                  longitude: 29.06
+                  tag_names: shadow theatre, unesco
+                  parts_json: '[{"name": "Head and body", "materials": "Camel leather",
+                    "weight": 40, "volume": "0.020"}, {"name": "Joints", "materials":
+                    "Cotton string"}]'
+                summary: Create a craft with tags and parts
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Craft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Craft'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Craft'
+              examples:
+                CreatedCraft:
+                  value:
+                    id: 21
+                    name: Karagöz Shadow Puppet
+                    description: Translucent leather figures used in shadow theatre.
+                    category: Woodwork
+                    location: Bursa, Turkey
+                    materials: Camel leather, natural dyes
+                    weight: 45
+                    volume: null
+                    production_process: The leather is scraped thin, cut, dyed and
+                      joined with string.
+                    image: null
+                    latitude: 40.18
+                    longitude: 29.06
+                    can_edit: true
+                    owner: demo
+                    tags:
+                    - shadow theatre
+                    - unesco
+                    parts:
+                    - name: Head and body
+                      materials: Camel leather
+                      weight: 40
+                      volume: '0.020'
+                    - name: Joints
+                      materials: Cotton string
+                      weight: null
+                      volume: null
+                  summary: Created craft
+          description: ''
+  /api/crafts/{id}/:
+    get:
+      operationId: crafts_retrieve
+      summary: Get one craft (public)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - crafts
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Craft'
+          description: ''
+    put:
+      operationId: crafts_update
+      summary: Replace a craft (owner only, otherwise 403)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - crafts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Craft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Craft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Craft'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Craft'
+          description: ''
+    patch:
+      operationId: crafts_partial_update
+      summary: Update a craft (owner only, otherwise 403)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - crafts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCraft'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCraft'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCraft'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Craft'
+          description: ''
+    delete:
+      operationId: crafts_destroy
+      summary: Delete a craft (owner only, otherwise 403)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - crafts
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/crafts/categories/:
+    get:
+      operationId: crafts_categories_list
+      summary: List approved categories
+      tags:
+      - crafts
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              examples:
+                Categories:
+                  value:
+                  - - Ceramics
+                    - Glass
+                    - Textiles
+                    - Woodwork
+          description: ''
+  /api/crafts/categories/suggest/:
+    post:
+      operationId: crafts_categories_suggest_create
+      summary: Suggest a new category (needs moderator approval)
+      tags:
+      - crafts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategorySuggestionRequest'
+            examples:
+              Suggest:
+                value:
+                  name: Puppetry
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategorySuggestionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategorySuggestionRequest'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategorySuggestionResponse'
+              examples:
+                Suggested:
+                  value:
+                    name: Puppetry
+                    approved: false
+          description: ''
+        '200':
+          description: The category already exists (case-insensitive); it is returned
+components:
+  schemas:
+    AuthToken:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        token:
+          type: string
+          readOnly: true
+      required:
+      - password
+      - token
+      - username
+    CategorySuggestionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - name
+    CategorySuggestionResponse:
+      type: object
+      properties:
+        name:
+          type: string
+        approved:
+          type: boolean
+      required:
+      - approved
+      - name
+    Craft:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        category:
+          type: string
+        location:
+          type: string
+          maxLength: 200
+        materials:
+          type: string
+          maxLength: 200
+        weight:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        volume:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          nullable: true
+        production_process:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        owner:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        tags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        tag_names:
+          type: string
+          writeOnly: true
+          maxLength: 510
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CraftPart'
+          readOnly: true
+        parts_json:
+          type: string
+          writeOnly: true
+      required:
+      - can_edit
+      - category
+      - description
+      - id
+      - location
+      - materials
+      - name
+      - owner
+      - parts
+      - tags
+    CraftPart:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        materials:
+          type: string
+          maxLength: 200
+        weight:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        volume:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          nullable: true
+      required:
+      - name
+    PatchedCraft:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        category:
+          type: string
+        location:
+          type: string
+          maxLength: 200
+        materials:
+          type: string
+          maxLength: 200
+        weight:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        volume:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          nullable: true
+        production_process:
+          type: string
+        image:
+          type: string
+          format: uri
+          nullable: true
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        can_edit:
+          type: boolean
+          readOnly: true
+        owner:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          readOnly: true
+        tags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        tag_names:
+          type: string
+          writeOnly: true
+          maxLength: 510
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CraftPart'
+          readOnly: true
+        parts_json:
+          type: string
+          writeOnly: true
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - username
+    TokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+      - token
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
