@@ -169,6 +169,6 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Local Craft Discovery Guide API',
     'DESCRIPTION': 'REST API for browsing, creating and managing local craft entries.',
-    'VERSION': '0.2.0-beta',
+    'VERSION': '0.9.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }

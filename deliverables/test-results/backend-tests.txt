@@ -1,0 +1,63 @@
+Found 15 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: drf_spectacular, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, authtoken, contenttypes, crafts, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying authtoken.0001_initial... OK
+  Applying authtoken.0002_auto_20160226_1747... OK
+  Applying authtoken.0003_tokenproxy... OK
+  Applying authtoken.0004_alter_tokenproxy_options... OK
+  Applying crafts.0001_initial... OK
+  Applying crafts.0002_craft_image... OK
+  Applying crafts.0003_craft_latitude_craft_longitude... OK
+  Applying crafts.0004_craft_owner... OK
+  Applying crafts.0005_tag_craft_tags... OK
+  Applying crafts.0006_craft_process_volume... OK
+  Applying crafts.0007_category_catalog... OK
+  Applying crafts.0008_craft_parts... OK
+  Applying crafts.0009_stored_files... OK
+  Applying crafts.0010_craft_part_measurements... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_anonymous_creation_denied (crafts.test_api.CraftAPITests.test_anonymous_creation_denied) ... ok
+test_authenticated_creation (crafts.test_api.CraftAPITests.test_authenticated_creation) ... ok
+test_category_suggestion_requires_approval (crafts.test_api.CraftAPITests.test_category_suggestion_requires_approval) ... ok
+test_craft_parts (crafts.test_api.CraftAPITests.test_craft_parts) ... ok
+test_invalid_coordinates (crafts.test_api.CraftAPITests.test_invalid_coordinates) ... ok
+test_legacy_craft_cannot_be_claimed (crafts.test_api.CraftAPITests.test_legacy_craft_cannot_be_claimed) ... ok
+test_logout_revokes_token (crafts.test_api.CraftAPITests.test_logout_revokes_token) ... ok
+test_owner_permissions (crafts.test_api.CraftAPITests.test_owner_permissions) ... ok
+test_part_weight_and_volume_are_optional (crafts.test_api.CraftAPITests.test_part_weight_and_volume_are_optional) ... ok
+test_production_and_volume (crafts.test_api.CraftAPITests.test_production_and_volume) ... ok
+test_public_listing (crafts.test_api.CraftAPITests.test_public_listing) ... ok
+test_registration_and_login (crafts.test_api.CraftAPITests.test_registration_and_login) ... ok
+test_reusable_tags (crafts.test_api.CraftAPITests.test_reusable_tags) ... ok
+test_seed_is_idempotent_and_attaches_photos (crafts.test_seed.SeedDemoTests.test_seed_is_idempotent_and_attaches_photos) ... ok
+test_uploaded_photo_is_stored_in_database_and_served (crafts.test_storage.PhotoStorageTests.test_uploaded_photo_is_stored_in_database_and_served) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.252s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

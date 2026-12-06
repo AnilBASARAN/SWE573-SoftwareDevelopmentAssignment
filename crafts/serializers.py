@@ -107,7 +107,7 @@ class CraftSerializer(serializers.ModelSerializer):
     can_edit = serializers.SerializerMethodField()
     owner = serializers.SlugRelatedField(slug_field='username', read_only=True)
 
-    def get_can_edit(self, obj):
+    def get_can_edit(self, obj) -> bool:
         request = self.context.get('request')
         return bool(request and request.user.is_authenticated and obj.owner_id == request.user.pk)
 
