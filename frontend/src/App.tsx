@@ -10,6 +10,7 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import './App.css'
 import CraftDetail from './CraftDetail'
 import { hideBrokenImage } from './hideBrokenImage'
+import { matchesMaterial, matchesSearch } from './search'
 import type { Craft, CraftPartRow } from './types'
 
 // Bundled builds cannot resolve Leaflet's default marker image paths, so set them explicitly.
@@ -125,6 +126,7 @@ function App() {
   const [mineOnly, setMineOnly] = useState(false)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
+  const [material, setMaterial] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -185,7 +187,8 @@ function App() {
     craft.latitude !== null &&
     craft.longitude !== null &&
     (!token || !mineOnly || craft.can_edit) &&
-    [craft.name, craft.category, craft.location, craft.materials, ...craft.tags].some(value => value.toLowerCase().includes(search.trim().toLowerCase())) &&
+    matchesSearch(craft, search) &&
+    matchesMaterial(craft, material) &&
     (!category || craft.category === category)
   )
 
@@ -195,7 +198,7 @@ function App() {
         <h1>🌍 Local Craft Discovery Guide</h1>
         <p>Discover handmade crafts around the world</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', alignItems: 'center' }}>
-          <input aria-label="Search crafts by name, category, location or materials" placeholder="Search crafts..." type="search"
+          <input aria-label="Search crafts by name, place, material, tag or part" placeholder="Search crafts, places, tags..." type="search"
             value={search} onChange={event => setSearch(event.target.value)}
             style={{ padding: '8px', flex: '1 1 180px', minWidth: 0 }} />
           <select aria-label="Filter by category" value={category}
@@ -203,7 +206,10 @@ function App() {
             <option value="">All categories</option>
             {categories.map(item => <option key={item} value={item}>{item}</option>)}
           </select>
-          <button type="button" onClick={() => { setSearch(''); setCategory(''); setMineOnly(false) }}>Clear filters</button>
+          <input aria-label="Filter by material, including the materials of parts" placeholder="Material, e.g. silk" type="search"
+            value={material} onChange={event => setMaterial(event.target.value)}
+            style={{ padding: '8px', flex: '0 1 170px', minWidth: 0 }} />
+          <button type="button" onClick={() => { setSearch(''); setMaterial(''); setCategory(''); setMineOnly(false) }}>Clear filters</button>
           <span role="status">{loading ? 'Loading crafts...' : error ? error : visibleCrafts.length === 0 ? 'No matching crafts on the map' : visibleCrafts.length + ' crafts on the map'}</span>
         </div>
         <div className="account-controls">

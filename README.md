@@ -78,5 +78,5 @@ Open http://localhost:5173 (Vite proxies `/api` and `/media` to Django).
 ### Tests
 ```bash
 python manage.py test crafts -v 2
-cd frontend && npm run build && npm run lint
+cd frontend && npm test && npm run build && npm run lint
 ```
