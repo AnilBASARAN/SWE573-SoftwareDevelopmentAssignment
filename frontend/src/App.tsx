@@ -11,6 +11,8 @@ import './App.css'
 import CraftDetail from './CraftDetail'
 import { hideBrokenImage } from './hideBrokenImage'
 import { matchesMaterial, matchesSearch } from './search'
+import { toGrams, toLitres } from './units'
+import type { VolumeUnit, WeightUnit } from './units'
 import type { Craft, CraftPartRow } from './types'
 
 // Bundled builds cannot resolve Leaflet's default marker image paths, so set them explicitly.
@@ -49,6 +51,12 @@ function App() {
     setNotice('')
     try {
       const creating = panel === 'craft'
+      if (creating) {
+        // The form lets the user choose units; the API expects grams and litres.
+        form.set('weight', toGrams(String(form.get('weight_value') ?? ''), form.get('weight_unit') as WeightUnit))
+        form.set('volume', toLitres(String(form.get('volume_value') ?? ''), form.get('volume_unit') as VolumeUnit))
+        for (const helper of ['weight_value', 'weight_unit', 'volume_value', 'volume_unit']) form.delete(helper)
+      }
       const response = await fetch(creating ? (editing ? `/api/crafts/${editing.id}/` : '/api/crafts/') : '/api/auth/' + panel + '/', {
         method: creating && editing ? 'PATCH' : 'POST',
         headers: creating ? { Authorization: 'Token ' + token } : { 'Content-Type': 'application/json' },
@@ -116,7 +124,7 @@ function App() {
   }
   function startEdit(craft: Craft) {
     setEditing(craft)
-    setPartRows(craft.parts.map(part => ({ ...part, weight: part.weight === null ? '' : String(part.weight), volume: part.volume ?? '' })))
+    setPartRows(craft.parts.map(part => ({ ...part, weight: part.weight === null ? '' : String(part.weight), weightUnit: 'g', volume: part.volume ?? '', volumeUnit: 'L' })))
     setLatitude(String(craft.latitude ?? ''))
     setLongitude(String(craft.longitude ?? ''))
     setNotice('')
@@ -282,27 +290,48 @@ function App() {
                 <textarea name="production_process" rows={4} defaultValue={editing?.production_process} /></label>
               <div className="parts-editor">
                 <strong>Parts</strong>
-                <small>If the craft has parts made of different materials, such as a wooden body with shell inlay, list each part. Weight (grams) and volume (litres) are optional.</small>
+                <small>If the craft has parts made of different materials, such as a wooden body with shell inlay, list each part. Weight and volume are optional; choose the unit.</small>
                 {partRows.map((part, index) => (
                   <div className="part-row" key={index}>
                     <input aria-label={'Part ' + (index + 1) + ' name'} placeholder="Part, e.g. Body" maxLength={100} value={part.name}
                       onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, name: event.target.value } : row))} />
                     <input aria-label={'Part ' + (index + 1) + ' materials'} placeholder="Materials, e.g. Walnut wood" maxLength={200} value={part.materials}
                       onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, materials: event.target.value } : row))} />
-                    <input aria-label={'Part ' + (index + 1) + ' weight in grams'} placeholder="Weight (g)" type="number" min="0" step="1" value={part.weight}
-                      onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, weight: event.target.value } : row))} />
-                    <input aria-label={'Part ' + (index + 1) + ' volume in litres'} placeholder="Volume (L)" type="number" min="0" step="0.001" value={part.volume}
-                      onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, volume: event.target.value } : row))} />
+                    <span className="unit-input">
+                      <input aria-label={'Part ' + (index + 1) + ' weight'} placeholder="Weight" type="number" min="0" step="any" value={part.weight}
+                        onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, weight: event.target.value } : row))} />
+                      <select aria-label={'Part ' + (index + 1) + ' weight unit'} value={part.weightUnit}
+                        onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, weightUnit: event.target.value as WeightUnit } : row))}>
+                        <option value="g">g</option><option value="kg">kg</option>
+                      </select>
+                    </span>
+                    <span className="unit-input">
+                      <input aria-label={'Part ' + (index + 1) + ' volume'} placeholder="Volume" type="number" min="0" step="any" value={part.volume}
+                        onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, volume: event.target.value } : row))} />
+                      <select aria-label={'Part ' + (index + 1) + ' volume unit'} value={part.volumeUnit}
+                        onChange={event => setPartRows(rows => rows.map((row, i) => i === index ? { ...row, volumeUnit: event.target.value as VolumeUnit } : row))}>
+                        <option value="ml">ml</option><option value="L">L</option>
+                      </select>
+                    </span>
                     <button type="button" aria-label={'Remove part ' + (index + 1)} onClick={() => setPartRows(rows => rows.filter((_, i) => i !== index))}>✕</button>
                   </div>
                 ))}
                 <button type="button" className="add-part" disabled={partRows.length >= 20}
-                  onClick={() => setPartRows(rows => [...rows, { name: '', materials: '', weight: '', volume: '' }])}>+ Add a part</button>
-                <input type="hidden" name="parts_json" value={JSON.stringify(partRows)} />
+                  onClick={() => setPartRows(rows => [...rows, { name: '', materials: '', weight: '', weightUnit: 'g', volume: '', volumeUnit: 'L' }])}>+ Add a part</button>
+                <input type="hidden" name="parts_json" value={JSON.stringify(partRows.map(row => ({
+                  name: row.name, materials: row.materials,
+                  weight: toGrams(row.weight, row.weightUnit), volume: toLitres(row.volume, row.volumeUnit),
+                })))} />
               </div>
               <div className="field-row">
-                <label>Weight (grams)<input name="weight" defaultValue={editing?.weight ?? ""} type="number" min="0" /></label>
-                <label>Volume (liters)<input name="volume" type="number" min="0" max="9999999.999" step="0.001" defaultValue={editing?.volume ?? ''} /></label>
+                <label>Weight (optional)<span className="unit-input">
+                  <input name="weight_value" defaultValue={editing?.weight ?? ''} type="number" min="0" step="any" />
+                  <select name="weight_unit" aria-label="Weight unit" defaultValue="g"><option value="g">g</option><option value="kg">kg</option></select>
+                </span></label>
+                <label>Volume (optional)<span className="unit-input">
+                  <input name="volume_value" type="number" min="0" step="any" defaultValue={editing?.volume ?? ''} />
+                  <select name="volume_unit" aria-label="Volume unit" defaultValue="L"><option value="ml">ml</option><option value="L">L</option></select>
+                </span></label>
               </div>
             </fieldset>
 

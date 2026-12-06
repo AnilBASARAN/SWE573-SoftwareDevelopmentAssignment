@@ -104,10 +104,15 @@ body {
 
 /* Parts of a craft: editable rows in the form, a table on the detail page. */
 .parts-editor { display: grid; gap: 6px; margin-bottom: 14px; padding: 10px; background: #f1f6f4; border-radius: 8px; }
-.part-row { display: grid; grid-template-columns: 1fr 1.3fr 0.6fr 0.6fr auto; gap: 6px; }
+.part-row { display: grid; grid-template-columns: 1fr 1.2fr 0.9fr 0.9fr auto; gap: 6px; }
 .form-panel .part-row button, .form-panel .add-part { margin: 0; border: 1px solid #b9c8c4; border-radius: 6px; background: white; cursor: pointer; }
 .form-panel .add-part { justify-self: start; padding: 6px 12px; font-weight: bold; color: #173b35; }
 .parts-table { border-collapse: collapse; width: 100%; background: white; border-radius: 8px; overflow: hidden; }
 .parts-table th, .parts-table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #e0ddd5; }
 .parts-table th { background: #dcebe6; color: #173b35; }
 @media (max-width: 600px) { .part-row { grid-template-columns: 1fr 1fr; } .part-row button { grid-column: span 2; } }
+
+/* A number input with its unit selector (g/kg, ml/L). */
+.unit-input { display: flex; gap: 4px; min-width: 0; }
+.unit-input input { flex: 1; min-width: 0; }
+.unit-input select { flex: 0 0 auto; width: auto; padding: 6px; }
