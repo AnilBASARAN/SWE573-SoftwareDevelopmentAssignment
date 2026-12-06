@@ -130,4 +130,8 @@ class CraftSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'latitude': 'Use a latitude between -85 and 85.'})
         if lon is not None and (not math.isfinite(lon) or not -180 <= lon <= 180):
             raise serializers.ValidationError({'longitude': 'Use a longitude between -180 and 180.'})
+        # Privacy (NFR-06): store only an approximate location, about 1 km, whatever the client sends.
+        for field in ('latitude', 'longitude'):
+            if attrs.get(field) is not None:
+                attrs[field] = round(attrs[field], 2)
         return attrs

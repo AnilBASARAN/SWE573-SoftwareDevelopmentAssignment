@@ -32,6 +32,15 @@ class CraftAPITests(APITestCase):
         self.client.force_authenticate(user=user)
         self.assertEqual(self.client.post('/api/crafts/', {**self.payload, 'latitude': 99}, format='json').status_code, 400)
 
+    def test_coordinates_are_rounded_for_privacy(self):
+        user = get_user_model().objects.create_user(username='precise')
+        self.client.force_authenticate(user=user)
+        response = self.client.post('/api/crafts/', {**self.payload, 'latitude': 41.012345, 'longitude': 28.978358}, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual((response.data['latitude'], response.data['longitude']), (41.01, 28.98))
+        response = self.client.patch(f"/api/crafts/{response.data['id']}/", {'latitude': 40.187654}, format='json')
+        self.assertEqual(response.data['latitude'], 40.19)
+
     def test_registration_and_login(self):
         credentials = {'username': 'newcontributor', 'password': 'Strong-test-password-483!'}
         response = self.client.post('/api/auth/register/', credentials, format='json')
