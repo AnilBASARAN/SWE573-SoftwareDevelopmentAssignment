@@ -13,7 +13,7 @@ import { hideBrokenImage } from './hideBrokenImage'
 import { matchesMaterial, matchesSearch } from './search'
 import { toGrams, toLitres } from './units'
 import { DemoVideoModal } from './DemoVideo'
-import { shouldShowDemoAtStartup, useDemoVideoAvailable } from './demoVideoConfig'
+import { useDemoVideoAvailable } from './demoVideoConfig'
 import type { VolumeUnit, WeightUnit } from './units'
 import type { Craft, CraftPartRow } from './types'
 
@@ -194,8 +194,8 @@ function App() {
     }
   }
   const demoAvailable = useDemoVideoAvailable()
-  const [demoOpen, setDemoOpen] = useState<boolean | null>(null)
-  const showDemo = demoAvailable && (demoOpen ?? shouldShowDemoAtStartup())
+  const [demoOpen, setDemoOpen] = useState(true)
+  const showDemo = demoAvailable && demoOpen
   const visibleCrafts = crafts.filter(craft =>
     craft.latitude !== null &&
     craft.longitude !== null &&
