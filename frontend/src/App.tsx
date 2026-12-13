@@ -12,6 +12,8 @@ import CraftDetail from './CraftDetail'
 import { hideBrokenImage } from './hideBrokenImage'
 import { matchesMaterial, matchesSearch } from './search'
 import { toGrams, toLitres } from './units'
+import { DemoVideoModal } from './DemoVideo'
+import { shouldShowDemoAtStartup, useDemoVideoAvailable } from './demoVideoConfig'
 import type { VolumeUnit, WeightUnit } from './units'
 import type { Craft, CraftPartRow } from './types'
 
@@ -191,6 +193,9 @@ function App() {
       setNotice(err instanceof Error ? err.message : 'Suggestion failed')
     }
   }
+  const demoAvailable = useDemoVideoAvailable()
+  const [demoOpen, setDemoOpen] = useState<boolean | null>(null)
+  const showDemo = demoAvailable && (demoOpen ?? shouldShowDemoAtStartup())
   const visibleCrafts = crafts.filter(craft =>
     craft.latitude !== null &&
     craft.longitude !== null &&
@@ -229,9 +234,11 @@ function App() {
             <button onClick={() => { setPanel('login'); setNotice('') }}>Log in</button>
             <button onClick={() => { setPanel('register'); setNotice('') }}>Register</button>
           </>}
+          {demoAvailable && <button type="button" onClick={() => setDemoOpen(true)}>▶ Demo video</button>}
           <span role="status">{notice}</span>
         </div>
       </header>
+      {showDemo && <DemoVideoModal onClose={() => setDemoOpen(false)} />}
       {panel && <section className="form-panel">
         <form className={panel === 'craft' ? 'craft-form' : ''} key={panel + (editing && panel === 'craft' ? editing.id : '')} onSubmit={submit}>
           <h2>{panel === 'craft' ? (editing ? 'Edit craft' : 'Add a craft') : panel === 'login' ? 'Log in' : 'Register'}</h2>
