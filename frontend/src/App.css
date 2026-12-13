@@ -126,8 +126,7 @@ body {
 .demo-x:hover, .demo-x:focus-visible { background: #fff3; }
 .demo-video { display: block; width: 100%; max-height: 60dvh; background: black; }
 .demo-text { margin: 0; padding: 12px 16px; font-size: 14px; overflow: auto; flex: 1 1 auto; min-height: 0; }
-.demo-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #dfe7e5; }
-.demo-foot label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.demo-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid #dfe7e5; }
 .demo-close { font: inherit; padding: 10px 16px; border: 0; border-radius: 6px; background: #173b35; color: white; cursor: pointer; min-height: 44px; }
 @media (max-width: 640px) {
   .demo-backdrop { padding: 0; }
