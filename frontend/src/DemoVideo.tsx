@@ -33,15 +33,17 @@ export function DemoVideoModal({ onClose }: { onClose: () => void }) {
     <div className="demo-backdrop" onClick={event => { if (event.target === event.currentTarget) close() }}>
       <section className="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-title">
         <header className="demo-head">
-          <h2 id="demo-title">Demo video (5 min)</h2>
+          <h2 id="demo-title">Demo video (4:38)</h2>
           <button ref={closeRef} type="button" className="demo-x" aria-label="Close demo video" onClick={close}>×</button>
         </header>
         <video ref={videoRef} className="demo-video" src={DEMO_VIDEO_SRC} poster={DEMO_POSTER_SRC}
           controls playsInline preload="metadata" />
         <p className="demo-text">
-          A short tour: browse crafts on the map without an account, search and filter, open a craft,
-          log in, add a craft with parts, tags, a photo and an approximate location, suggest a category,
-          owner-only editing and the API documentation.
+          Kerem, a (fictional) glassblower from Beykoz, Istanbul, uses the guide to reach people who will visit his workshop:
+          he registers, adds a blown-glass pitcher with its story, parts, tags, photo and an approximate location, replaces
+          the photo with a better one, deletes a piece he no longer makes, and visitors find him by searching for Beykoz or
+          filtering by Glass. The video ends with the project wiki (requirements, traceability, design, testing) and the
+          Swagger API docs. English narration and subtitles.
         </p>
         <footer className="demo-foot">
           <label><input type="checkbox" checked={hideAtStartup} onChange={event => toggleHide(event.target.checked)} /> Don't show at startup</label>
