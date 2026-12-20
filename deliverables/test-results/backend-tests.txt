@@ -1,5 +1,6 @@
-Found 15 test(s).
-Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+# Output of the GitHub Actions run for v0.9 (commit 8a0d166, 6 December 2026)
+# https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/actions/runs/47699314396
+Found 16 test(s).
 Operations to perform:
   Synchronize unmigrated apps: drf_spectacular, messages, rest_framework, staticfiles
   Apply all migrations: admin, auth, authtoken, contenttypes, crafts, sessions
@@ -38,11 +39,12 @@ Running migrations:
   Applying crafts.0008_craft_parts... OK
   Applying crafts.0009_stored_files... OK
   Applying crafts.0010_craft_part_measurements... OK
-  Applying sessions.0001_initial... OK
-System check identified no issues (0 silenced).
-test_anonymous_creation_denied (crafts.test_api.CraftAPITests.test_anonymous_creation_denied) ... ok
+test_anonymous_creation_denied (crafts.test_api.CraftAPITests.test_anonymous_creation_denied) ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/django/core/handlers/base.py:63: UserWarning: No directory at: /home/runner/work/SWE573-SoftwareDevelopmentAssignment/SWE573-SoftwareDevelopmentAssignment/staticfiles/
+  mw_instance = middleware(adapted_handler)
+ok
 test_authenticated_creation (crafts.test_api.CraftAPITests.test_authenticated_creation) ... ok
 test_category_suggestion_requires_approval (crafts.test_api.CraftAPITests.test_category_suggestion_requires_approval) ... ok
+test_coordinates_are_rounded_for_privacy (crafts.test_api.CraftAPITests.test_coordinates_are_rounded_for_privacy) ... ok
 test_craft_parts (crafts.test_api.CraftAPITests.test_craft_parts) ... ok
 test_invalid_coordinates (crafts.test_api.CraftAPITests.test_invalid_coordinates) ... ok
 test_legacy_craft_cannot_be_claimed (crafts.test_api.CraftAPITests.test_legacy_craft_cannot_be_claimed) ... ok
@@ -57,7 +59,7 @@ test_seed_is_idempotent_and_attaches_photos (crafts.test_seed.SeedDemoTests.test
 test_uploaded_photo_is_stored_in_database_and_served (crafts.test_storage.PhotoStorageTests.test_uploaded_photo_is_stored_in_database_and_served) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 2.252s
+Ran 16 tests in 1.812s
 
 OK
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

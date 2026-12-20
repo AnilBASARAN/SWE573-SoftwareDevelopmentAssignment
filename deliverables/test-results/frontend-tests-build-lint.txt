@@ -1,4 +1,6 @@
-$ npm test
+# Output of the GitHub Actions run for v0.9 (commit 8a0d166, 6 December 2026)
+# https://github.com/AnilBASARAN/SWE573-SoftwareDevelopmentAssignment/actions/runs/47699314396
+npm test
 
 > frontend@0.0.0 test
 > node --test --experimental-strip-types tests/*.test.ts
@@ -7,62 +9,77 @@ TAP version 13
 # Subtest: normalize is Turkish-aware and accent-insensitive
 ok 1 - normalize is Turkish-aware and accent-insensitive
   ---
-  duration_ms: 0.716724
+  duration_ms: 1.263032
   type: 'test'
   ...
 # Subtest: search finds crafts regardless of Turkish letters, accents and case
 ok 2 - search finds crafts regardless of Turkish letters, accents and case
   ---
-  duration_ms: 0.236756
+  duration_ms: 0.483709
   type: 'test'
   ...
 # Subtest: search covers tags, description and parts
 ok 3 - search covers tags, description and parts
   ---
-  duration_ms: 0.205545
+  duration_ms: 0.254999
   type: 'test'
   ...
 # Subtest: every word of the query must match
 ok 4 - every word of the query must match
   ---
-  duration_ms: 0.122523
+  duration_ms: 0.190872
   type: 'test'
   ...
 # Subtest: material filter checks the craft and its parts only
 ok 5 - material filter checks the craft and its parts only
   ---
-  duration_ms: 0.110827
+  duration_ms: 0.157831
   type: 'test'
   ...
-1..5
-# tests 5
+# Subtest: weight is converted to whole grams
+ok 6 - weight is converted to whole grams
+  ---
+  duration_ms: 1.20008
+  type: 'test'
+  ...
+# Subtest: volume is converted to litres with 3 decimals
+ok 7 - volume is converted to litres with 3 decimals
+  ---
+  duration_ms: 0.130702
+  type: 'test'
+  ...
+# Subtest: empty measurements stay empty because they are optional
+ok 8 - empty measurements stay empty because they are optional
+  ---
+  duration_ms: 0.098877
+  type: 'test'
+  ...
+1..8
+# tests 8
 # suites 0
-# pass 5
+# pass 8
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 81.018835
+# duration_ms 86.029764
+npm run lint
 
-$ npm run build
+> frontend@0.0.0 lint
+> eslint .
+
+npm run build
 
 > frontend@0.0.0 build
 > tsc -b && vite build
 
 vite v8.3.8 building client environment for production...
 transforming...
-✓ 65 modules transformed.
+✓ 66 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                   0.45 kB │ gzip:   0.29 kB
-dist/assets/index-D1qLgkMo.css   20.46 kB │ gzip:   7.80 kB
-dist/assets/index-CpyRjyAU.js   397.92 kB │ gzip: 124.07 kB
+dist/assets/index-DqkjwA53.css   20.60 kB │ gzip:   7.85 kB
+dist/assets/index-BEGfFRY2.js   399.69 kB │ gzip: 124.37 kB
 
-✓ built in 207ms
-
-$ npm run lint
-
-> frontend@0.0.0 lint
-> eslint .
-
-(exit code 0)
+✓ built in 155ms

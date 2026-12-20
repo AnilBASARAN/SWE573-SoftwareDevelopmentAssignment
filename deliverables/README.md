@@ -35,6 +35,8 @@ All deliverables are in this repository. Links below are relative to the reposit
 
 | Deliverable | Link |
 | --- | --- |
+| **Final project report** (signed, PDF) | [Basaran_LocalCraftGuide_Final_Report.pdf](Basaran_LocalCraftGuide_Final_Report.pdf) |
+| Demo video (4 min 38 s) | https://local-craft-guide.onrender.com/demo/local-craft-demo.mp4 · [file](../frontend/public/demo/local-craft-demo.mp4) |
 | Milestone 1 development logs | [PDF](../docs/SWE573_Project_Development_Log_Iteration_1_FINAL.pdf) |
 | MVP milestone report (Milestone 2) | [reports/m2_basaran.md](../reports/m2_basaran.md) |
 | MVP milestone review (after the presentation) | [docs/milestone-review.md](../docs/milestone-review.md) |
