@@ -4,11 +4,19 @@ This file records how AI tools were used in this project, as required by the cou
 
 ## Milestone 1 (requirements and planning)
 
-> **TODO (student):** add the AI usage from Milestone 1 here (tool, task, reliance, validation).
+No per-task log was kept before 30 November, so this row summarises a group of tasks (same declaration as Section 3 of the final report).
+
+| Period | Tool | Task | Reliance | Validation and modification |
+| --- | --- | --- | --- | --- |
+| Sep–Oct 2026 | Claude (Anthropic) | Concept, survey questions, requirements, user stories, use cases, wireframes, development log | Major generation | I chose the idea and scope, ran the survey myself, edited the documents and checked the requirements against the survey answers |
 
 ## Milestone 2 (MVP)
 
-> **TODO (student):** add any AI use while implementing issues #6–#11 and #14 (search, map, auth, craft submission, ownership, categories/tags), if any.
+No per-task log was kept before 30 November, so this row summarises a group of tasks (same declaration as Section 3 of the final report).
+
+| Period | Tool | Task | Reliance | Validation and modification |
+| --- | --- | --- | --- | --- |
+| Oct – 29 Nov 2026 | Claude (Anthropic) | Django backend, React map, search, authentication, craft form, ownership, tags, categories, first tests (issues #4–#14) | Major generation | Ran the application and the tests locally after each step, fixed errors with the assistant, committed the working result |
 
 | Date | Tool | Task | Reliance | Validation and modification |
 | --- | --- | --- | --- | --- |
@@ -20,6 +28,20 @@ This file records how AI tools were used in this project, as required by the cou
 | 30.11.2026 | Claude Code | Shortened the Milestone 1 survey into a 10-question image form and summarised the collected answers in docs/user-survey/results.md | Medium: wording and summary drafted by AI; responses collected by me from real people | I sent the form myself and pasted the real answers; counts were computed from the raw answers and checked |
 | 05.12.2026 | Claude Code | Drafting the MVP milestone review (docs/milestone-review.md) | Medium: draft text; feedback and decisions are mine | Checked every claim against the code, tests, issues, PRs and commits; statuses aligned with the MVP report |
 
+## Final milestone
+
+Entries up to 15 December follow Section 3 of the [final report](deliverables/Basaran_LocalCraftGuide_Final_Report.pdf).
+
+| Date | Tool | Task | Reliance | Validation and modification |
+| --- | --- | --- | --- | --- |
+| 30.11.–01.12.2026 | Claude Code | Craft detail page, sectioned form, hover previews, parts (FR-12), photo storage in PostgreSQL, UML diagrams | Major generation (code), partial generation (documents) | Unit tests added; checked in a browser against the production configuration and on the live system |
+| 05.–06.12.2026 | Claude Code | Part weight/volume, Turkish-aware search and material filter, API coordinate rounding, Swagger examples, units, deliverables folder, CI workflow | Major generation | 16 backend and 8 frontend tests; automated end-to-end check of 32 items on the live system |
+| 01.–08.12.2026 | Claude Code | Presentation slides, demo scripts, study notes | Major generation | Rehearsed and presented by me |
+| 10.12.2026 | Claude Code | Project wiki pages and final-milestone issues #35–#39 | Major generation | Links checked automatically; content reviewed by me |
+| 13.12.2026 | Claude Code | Demo video and the video window on the home page (PRs #40, #41) | Major generation | Watched and checked on the live system |
+| 15.12.2026 | Claude Code | Compiling the final report from the repository, the wiki and recorded test runs | Major generation | Claims checked against the frozen code, tests, issues and pull requests |
+| 20.12.2026 | Claude Code | Adding the report to the repository, updating this file, the test result files (from the CI log of v0.9) and the wiki | Major generation | CI run on the pull request |
+
 ## Summary
 
-AI was used mainly as an assistant for deployment configuration and documentation in the last days of the MVP milestone. All AI-generated code was run and tested before merging, and I reviewed each file so that I can explain and modify it.
+AI assistance was used heavily in every phase of the project: Claude generated most of the implementation, deployment setup, tests, documentation, slides and demo video. I directed the work, made the product decisions, collected the survey answers, and reviewed, ran and merged the changes. Disclosure does not reduce my responsibility for the submitted work.
